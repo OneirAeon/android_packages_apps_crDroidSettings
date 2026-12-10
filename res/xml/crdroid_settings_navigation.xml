@@ -147,6 +147,13 @@
             android:summary="@string/navbar_gesture_tweaks_pref_summary"
             android:fragment="com.android.settings.gestures.GestureTweaksSettings" />
 
+         <com.crdroid.settings.preferences.SecureSettingSwitchPreference
+            android:key="search_press_hold_nav_handle_enabled"
+            android:icon="@drawable/ic_google_circles"
+            android:title="@string/circle_to_search_title"
+            android:summary="@string/circle_to_search_summary"
+            android:defaultValue="true" />
+
     </PreferenceCategory>
 
 </PreferenceScreen>
