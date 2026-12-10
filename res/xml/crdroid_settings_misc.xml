@@ -94,6 +94,18 @@
             android:targetClass="com.libremobileos.sidebar.ui.sidebar.SidebarSettingsActivity" />
     </Preference>
 
+    <!-- Routines -->
+    <Preference
+        android:key="routines"
+        android:icon="@drawable/ic_routines"
+        android:title="@string/routines_title"
+        android:summary="@string/routines_summary">
+
+        <intent
+            android:targetPackage="com.android.settings"
+            android:targetClass="com.android.settings.routines.RoutinesActivity" />
+    </Preference>
+
     <!-- Three fingers swipe action -->
     <ListPreference
         android:key="three_fingers_swipe"
