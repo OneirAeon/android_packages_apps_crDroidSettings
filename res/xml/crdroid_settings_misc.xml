@@ -105,6 +105,22 @@
         android:summary="@string/disable_flash_sms_summary"
         android:defaultValue="false" />
 
+    <!-- Hide developer status -->
+    <Preference
+        android:key="hide_developer_status"
+        android:icon="@drawable/ic_hide_apps"
+        android:title="@string/hide_developer_status_title"
+        android:summary="@string/hide_developer_status_summary"
+        android:fragment="com.android.settings.security.HideDeveloperStatusSettings" />
+
+    <!-- Hide applist -->
+    <Preference
+        android:key="hide_applist"
+        android:icon="@drawable/ic_hide_apps"
+        android:title="@string/hide_applist_title"
+        android:summary="@string/hide_applist_summary"
+        android:fragment="com.android.settings.security.HideAppListSettings" />
+
     <!-- Sidebar -->
     <Preference
         android:key="sidebar"
