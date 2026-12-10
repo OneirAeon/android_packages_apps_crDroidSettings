@@ -89,6 +89,22 @@
         android:summary="@string/app_downgrade_summary"
         android:defaultValue="false" />
 
+    <!-- No storage restrict -->
+    <com.crdroid.settings.preferences.GlobalSettingSwitchPreference
+        android:key="no_storage_restrict"
+        android:icon="@drawable/ic_storage_unrestrict"
+        android:title="@string/no_storage_restrict_title"
+        android:summary="@string/no_storage_restrict_summary"
+        android:defaultValue="false" />
+
+    <!-- Disable Flash SMS -->
+    <com.crdroid.settings.preferences.SystemSettingSwitchPreference
+        android:key="disable_flash_sms"
+        android:icon="@drawable/ic_flash_sms"
+        android:title="@string/disable_flash_sms_title"
+        android:summary="@string/disable_flash_sms_summary"
+        android:defaultValue="false" />
+
     <!-- Sidebar -->
     <Preference
         android:key="sidebar"
