@@ -7,6 +7,7 @@ import android.os.Bundle;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
+import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.settings.R;
 
@@ -121,7 +122,7 @@ public class TrickyStoreSettings extends AttestationSettings {
         boolean rkpPresent = mConfig.getBoolean("duck_keybox_present", false);
         boolean available = duck.getBoolean("available", false);
         boolean busy = duck.getBoolean("busy", false);
-        findPreference("ts_rkp_enabled").setChecked(rkpEnabled);
+        ((SwitchPreferenceCompat) findPreference("ts_rkp_enabled")).setChecked(rkpEnabled);
         findPreference("ts_rkp_enabled").setEnabled(available);
         findPreference("ts_rkp_request").setEnabled(available && rkpEnabled && !busy);
         String duckError = duck.getString("error", "");
