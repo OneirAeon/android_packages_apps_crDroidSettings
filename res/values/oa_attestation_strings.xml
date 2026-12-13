@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="oa_pif_title">Play Integrity configuration</string>
+    <string name="oa_pif_summary">Manage a manual PIF profile</string>
+    <string name="oa_ts_title">TrickyStore configuration</string>
+    <string name="oa_ts_summary">Manage imported attestation material and target apps</string>
+    <string name="oa_attestation_enabled">Enable</string>
+    <string name="oa_attestation_empty">Nothing imported</string>
+    <string name="oa_attestation_restart_notice">Saving changes restarts affected app processes. No app data is erased.</string>
+    <string name="oa_attestation_saved">Operation completed</string>
+    <string name="oa_attestation_clear">Clear configuration?</string>
+    <string name="oa_attestation_clear_confirm">Saving empty input removes this configuration. Deleting a PIF profile also disables PIF. Affected app processes will restart.</string>
+    <string name="oa_attestation_error">Operation failed. Unlock this user, check file size and format, and try again. A rejected import does not replace the saved configuration.</string>
+    <string name="oa_pif_notice">The legacy PI toggle and automatic updater have been retired. PIF starts disabled; import a profile and enable it manually. No profile is fetched automatically and no integrity verdict is guaranteed. Changes restart Google Play services or Play Store processes.</string>
+    <string name="oa_pif_profile">Imported profile</string>
+    <string name="oa_pif_profile_present">Profile imported</string>
+    <string name="oa_pif_import">Import JSON profile</string>
+    <string name="oa_pif_edit">Edit JSON profile</string>
+    <string name="oa_pif_delete">Delete profile</string>
+    <string name="oa_pif_delete_confirm">Delete the saved profile and disable PIF? Affected app processes will restart.</string>
+    <string name="oa_pif_advanced">Advanced profile flags</string>
+    <string name="oa_pif_build">Override build fields</string>
+    <string name="oa_pif_props">Override process properties</string>
+    <string name="oa_pif_provider">Override Keystore provider</string>
+    <string name="oa_pif_signature">Override package signature view</string>
+    <string name="oa_pif_vending_build">Override Play Store build fields</string>
+    <string name="oa_pif_vending_sdk">Override Play Store SDK field</string>
+    <string name="oa_pif_reset">Reset advanced flags</string>
+    <string name="oa_pif_wipe">Clear Play Store data</string>
+    <string name="oa_pif_wipe_confirm">Permanently erase Play Store app data and reset its app permissions for this user? This is optional and does not erase Google Play services data. The action cannot be undone.</string>
+    <string name="oa_ts_notice">Imported keybox material is accessible to explicitly allowed target processes, not protected as a hardware nonexportable key. Shared-UID siblings must all be listed and not skipped. Changes restart affected apps. No attestation verdict is guaranteed.</string>
+    <string name="oa_ts_keybox">Imported keybox validity</string>
+    <string name="oa_ts_import">Import keybox XML</string>
+    <string name="oa_ts_delete">Delete keybox</string>
+    <string name="oa_ts_delete_confirm">Delete the saved private keybox and disable TrickyStore? Target app processes will restart. Existing app keys are not removed.</string>
+    <string name="oa_ts_patch">Attestation patch date</string>
+    <string name="oa_ts_patch_summary">YYYY-MM-DD, or empty to keep the existing value</string>
+    <string name="oa_ts_targets">Target applications</string>
+    <string name="oa_ts_add">Add application</string>
+    <string name="oa_ts_targets_edit">Edit target list</string>
+    <string name="oa_ts_targets_format">One package per line: no suffix = Auto, ? = Leaf hack, ! = Generate, - = Skip. Auto may select software generation; Generate imports a software-created private key. Existing keys are not retroactively changed.</string>
+    <string name="oa_ts_targets_import">Import target list</string>
+    <string name="oa_ts_targets_export">Export target list</string>
+    <string name="oa_ts_remove">Remove target</string>
+    <string name="oa_ts_software_title">Software key generation</string>
+    <string name="oa_ts_software_warning">Generate creates a software private key and imports it into Keystore. It does not provide hardware-origin guarantees. Unsupported security protections are rejected. Continue?</string>
+    <string-array name="oa_ts_modes">
+        <item>Auto</item><item>Leaf hack</item><item>Generate (software key)</item><item>Skip</item><item>Remove target</item>
+    </string-array>
+    <string-array name="oa_ts_mode_values" translatable="false">
+        <item>auto</item><item>?</item><item>!</item><item>-</item><item>remove</item>
+    </string-array>
+</resources>

@@ -31,13 +31,19 @@
             android:targetClass="io.chaldeaprjkt.gamespace.settings.SettingsActivity" />
     </Preference>
 
-    <!-- Google Play Integrity -->
-    <com.crdroid.settings.preferences.SystemPropertySwitchPreference
-        android:key="persist.sys.pixelprops.pi"
+    <!-- Manual attestation configuration, using native A14 preferences. -->
+    <Preference
+        android:key="oa_pif_settings"
         android:icon="@drawable/ic_google"
-        android:title="@string/pi_spoof_title"
-        android:summary="@string/pi_spoof_summary"
-        android:defaultValue="true" />
+        android:title="@string/oa_pif_title"
+        android:summary="@string/oa_pif_summary"
+        android:fragment="com.crdroid.settings.fragments.misc.PlayIntegritySettings" />
+    <Preference
+        android:key="oa_ts_settings"
+        android:icon="@drawable/ic_google"
+        android:title="@string/oa_ts_title"
+        android:summary="@string/oa_ts_summary"
+        android:fragment="com.crdroid.settings.fragments.misc.TrickyStoreSettings" />
 
     <!-- Unlock FPS for specific games -->
     <com.crdroid.settings.preferences.SystemPropertySwitchPreference
