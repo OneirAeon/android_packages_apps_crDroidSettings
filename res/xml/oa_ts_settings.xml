@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/oa_ts_title">
+    <Preference android:key="ts_notice" android:title="@string/oa_ts_notice" android:selectable="false" />
+    <SwitchPreferenceCompat android:key="ts_enabled" android:title="@string/oa_attestation_enabled" android:persistent="false" />
+    <Preference android:key="ts_keybox_info" android:title="@string/oa_ts_keybox" android:selectable="false" />
+    <Preference android:key="ts_import" android:title="@string/oa_ts_import" />
+    <Preference android:key="ts_delete" android:title="@string/oa_ts_delete" />
+    <Preference android:key="ts_patch" android:title="@string/oa_ts_patch" android:summary="@string/oa_ts_patch_summary" />
+    <PreferenceCategory android:title="@string/oa_ts_targets">
+        <Preference android:key="ts_format" android:title="@string/oa_ts_targets_format" android:selectable="false" />
+        <Preference android:key="ts_add" android:title="@string/oa_ts_add" />
+        <Preference android:key="ts_targets_edit" android:title="@string/oa_ts_targets_edit" />
+        <Preference android:key="ts_targets_import" android:title="@string/oa_ts_targets_import" />
+        <Preference android:key="ts_targets_export" android:title="@string/oa_ts_targets_export" />
+    </PreferenceCategory>
+    <PreferenceCategory android:key="ts_target_list" android:title="@string/oa_ts_targets" />
+</PreferenceScreen>

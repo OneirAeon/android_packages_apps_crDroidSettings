@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="oa_pif_title">Konfigurasi Play Integrity</string>
+    <string name="oa_pif_summary">Kelola profil PIF manual</string>
+    <string name="oa_ts_title">Konfigurasi TrickyStore</string>
+    <string name="oa_ts_summary">Kelola material attestation impor dan aplikasi target</string>
+    <string name="oa_attestation_enabled">Aktifkan</string>
+    <string name="oa_attestation_empty">Belum ada yang diimpor</string>
+    <string name="oa_attestation_restart_notice">Menyimpan perubahan memulai ulang proses aplikasi terkait. Data aplikasi tidak dihapus.</string>
+    <string name="oa_attestation_saved">Tindakan selesai</string>
+    <string name="oa_attestation_clear">Kosongkan konfigurasi?</string>
+    <string name="oa_attestation_clear_confirm">Menyimpan masukan kosong menghapus konfigurasi ini. Menghapus profil PIF juga menonaktifkan PIF. Proses aplikasi terkait akan dimulai ulang.</string>
+    <string name="oa_attestation_error">Tindakan gagal. Buka kunci pengguna ini, periksa ukuran dan format berkas, lalu coba lagi. Impor yang ditolak tidak mengganti konfigurasi tersimpan.</string>
+    <string name="oa_pif_notice">Toggle PI lama dan pembaru otomatis telah dihentikan. PIF awalnya nonaktif; impor profil dan aktifkan secara manual. Tidak ada pengambilan profil otomatis atau jaminan verdict integritas. Perubahan memulai ulang proses Layanan Google Play atau Play Store.</string>
+    <string name="oa_pif_profile">Profil impor</string>
+    <string name="oa_pif_profile_present">Profil telah diimpor</string>
+    <string name="oa_pif_import">Impor profil JSON</string>
+    <string name="oa_pif_edit">Edit profil JSON</string>
+    <string name="oa_pif_delete">Hapus profil</string>
+    <string name="oa_pif_delete_confirm">Hapus profil tersimpan dan nonaktifkan PIF? Proses aplikasi terkait akan dimulai ulang.</string>
+    <string name="oa_pif_advanced">Flag profil lanjutan</string>
+    <string name="oa_pif_build">Ganti field build</string>
+    <string name="oa_pif_props">Ganti properti proses</string>
+    <string name="oa_pif_provider">Ganti provider Keystore</string>
+    <string name="oa_pif_signature">Ganti tampilan tanda tangan paket</string>
+    <string name="oa_pif_vending_build">Ganti field build Play Store</string>
+    <string name="oa_pif_vending_sdk">Ganti field SDK Play Store</string>
+    <string name="oa_pif_reset">Reset flag lanjutan</string>
+    <string name="oa_pif_wipe">Hapus data Play Store</string>
+    <string name="oa_pif_wipe_confirm">Hapus permanen data aplikasi Play Store dan reset izin aplikasinya untuk pengguna ini? Tindakan opsional ini tidak menghapus data Layanan Google Play dan tidak dapat dibatalkan.</string>
+    <string name="oa_ts_notice">Material keybox impor dapat diakses proses target yang diizinkan, bukan dilindungi sebagai kunci hardware yang tidak dapat diekspor. Semua paket dengan UID bersama harus terdaftar dan tidak dilewati. Perubahan memulai ulang aplikasi terkait. Tidak ada jaminan verdict attestation.</string>
+    <string name="oa_ts_keybox">Masa berlaku keybox impor</string>
+    <string name="oa_ts_import">Impor XML keybox</string>
+    <string name="oa_ts_delete">Hapus keybox</string>
+    <string name="oa_ts_delete_confirm">Hapus keybox privat tersimpan dan nonaktifkan TrickyStore? Proses aplikasi target akan dimulai ulang. Kunci aplikasi yang sudah ada tidak dihapus.</string>
+    <string name="oa_ts_patch">Tanggal patch attestation</string>
+    <string name="oa_ts_patch_summary">YYYY-MM-DD, atau kosong untuk mempertahankan nilai yang ada</string>
+    <string name="oa_ts_targets">Aplikasi target</string>
+    <string name="oa_ts_add">Tambah aplikasi</string>
+    <string name="oa_ts_targets_edit">Edit daftar target</string>
+    <string name="oa_ts_targets_format">Satu paket per baris: tanpa akhiran = Otomatis, ? = Leaf hack, ! = Buat, - = Lewati. Otomatis dapat memilih pembuatan software; Buat mengimpor kunci privat buatan software. Kunci yang sudah ada tidak diubah secara retroaktif.</string>
+    <string name="oa_ts_targets_import">Impor daftar target</string>
+    <string name="oa_ts_targets_export">Ekspor daftar target</string>
+    <string name="oa_ts_remove">Hapus target</string>
+    <string name="oa_ts_software_title">Pembuatan kunci software</string>
+    <string name="oa_ts_software_warning">Buat menghasilkan kunci privat software dan mengimpornya ke Keystore. Ini tidak menjamin asal hardware. Perlindungan keamanan yang tidak didukung akan ditolak. Lanjutkan?</string>
+    <string-array name="oa_ts_modes">
+        <item>Otomatis</item><item>Leaf hack</item><item>Buat (kunci software)</item><item>Lewati</item><item>Hapus target</item>
+    </string-array>
+</resources>
