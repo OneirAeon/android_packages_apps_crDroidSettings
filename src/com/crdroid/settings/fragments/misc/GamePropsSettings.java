@@ -23,7 +23,7 @@ public class GamePropsSettings extends AttestationSettings {
     protected void updatePreferences() {
         String config = mConfig.getString("gameprops_config", "");
         boolean present = !config.isEmpty();
-        findPreference("gp_enabled").setEnabled(present);
+        findPreference("gameprops_enabled").setEnabled(present);
         findPreference("gp_delete").setEnabled(present);
         findPreference("gp_config_info").setSummary(present
                 ? getString(R.string.oa_gp_config_present) : getString(R.string.oa_attestation_empty));

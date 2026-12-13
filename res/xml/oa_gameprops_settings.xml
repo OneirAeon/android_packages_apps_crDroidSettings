@@ -2,7 +2,7 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     android:title="@string/oa_gp_title">
     <Preference android:key="gp_notice" android:title="@string/oa_gp_notice" android:selectable="false" />
-    <SwitchPreferenceCompat android:key="gp_enabled" android:title="@string/oa_attestation_enabled" android:persistent="false" />
+    <SwitchPreferenceCompat android:key="gameprops_enabled" android:title="@string/oa_attestation_enabled" android:persistent="false" />
     <Preference android:key="gp_config_info" android:title="@string/oa_gp_config" android:selectable="false" />
     <Preference android:key="gp_import" android:title="@string/oa_gp_import" />
     <Preference android:key="gp_edit" android:title="@string/oa_gp_edit" />
