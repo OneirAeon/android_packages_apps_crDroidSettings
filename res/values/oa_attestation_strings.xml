@@ -55,4 +55,13 @@
     <string-array name="oa_ts_mode_values" translatable="false">
         <item>auto</item><item>?</item><item>!</item><item>-</item><item>remove</item>
     </string-array>
+    <string name="oa_gp_title">Game props spoofing</string>
+    <string name="oa_gp_summary">Override Build fields for selected game apps</string>
+    <string name="oa_gp_notice">Each listed package gets the configured Build fields in its own process. Import a JSON config with an "enabled" flag and a "games" object mapping package names to field overrides, for example {"enabled":true,"games":{"com.example.game":{"MODEL":"SM-S928B","BRAND":"samsung"}}}. Changes restart the listed apps.</string>
+    <string name="oa_gp_config">Imported config</string>
+    <string name="oa_gp_config_present">Config imported</string>
+    <string name="oa_gp_import">Import JSON config</string>
+    <string name="oa_gp_edit">Edit JSON config</string>
+    <string name="oa_gp_delete">Delete config</string>
+    <string name="oa_gp_delete_confirm">Delete the saved game props config and disable spoofing? Listed app processes will restart.</string>
 </resources>

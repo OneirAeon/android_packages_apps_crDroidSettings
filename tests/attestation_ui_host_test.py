@@ -34,12 +34,12 @@ assert len(id_arrays['oa_ts_modes']) == 5
 assert [node.text for node in arrays['oa_ts_mode_values']] == ['auto', '?', '!', '-', 'remove']
 gateway = (SETTINGS / 'src/com/android/settings/core/gateway/SettingsGateway.java').read_text()
 misc = ET.parse(ROOT / 'res/xml/crdroid_settings_misc.xml').getroot()
-for fragment in ('PlayIntegritySettings', 'TrickyStoreSettings'):
+for fragment in ('PlayIntegritySettings', 'TrickyStoreSettings', 'GamePropsSettings'):
     fqcn = 'com.crdroid.settings.fragments.misc.' + fragment
     assert fqcn in gateway
     assert any(node.get(ANDROID + 'fragment') == fqcn for node in misc)
 assert not any(node.get(ANDROID + 'key') == 'persist.sys.pixelprops.pi' for node in misc)
-for file in ('oa_pif_settings.xml', 'oa_ts_settings.xml', 'crdroid_settings_misc.xml'):
+for file in ('oa_pif_settings.xml', 'oa_ts_settings.xml', 'oa_gameprops_settings.xml', 'crdroid_settings_misc.xml'):
     tree = ET.parse(ROOT / 'res/xml' / file)
     keys = [node.get(ANDROID + 'key') for node in tree.iter() if node.get(ANDROID + 'key')]
     assert len(keys) == len(set(keys)), file
@@ -86,6 +86,10 @@ assert 'getDuckRkpState()' in ts
 assert 'findPreference("ts_rkp_enabled").setEnabled(available)' in ts
 assert 'profile.put(FLAGS[i], DEFAULTS[i])' in pif
 assert 'profile.remove(flag)' not in pif
+gp = (SOURCE / 'GamePropsSettings.java').read_text()
+assert 'pick("gameprops_config")' in gp and 'edit("gameprops_config"' in gp
+assert 'save("gameprops_config", "")' in gp
+assert 'mConfig.getString("gameprops_config", "")' in gp
 print('PASS source guards for export freshness, editor retention/submission locking/failure recovery, tracked dialogs, target modes and reset defaults')
 
 with tempfile.TemporaryDirectory(prefix='attestation-ui-test-') as tmp:
@@ -110,7 +114,7 @@ public class ParseJava {
 }''')
     run('javac', '-d', str(tmp), str(parser))
     sources = [SOURCE / (name + '.java') for name in
-               ('AttestationFile', 'AttestationSettings', 'PlayIntegritySettings', 'TrickyStoreSettings')]
+               ('AttestationFile', 'AttestationSettings', 'PlayIntegritySettings', 'TrickyStoreSettings', 'GamePropsSettings')]
     run('java', '-cp', str(tmp), 'ParseJava', *map(str, sources))
     test = tmp / 'AttestationFileTest.java'
     test.write_text('''package com.crdroid.settings.fragments.misc;
@@ -144,4 +148,4 @@ public class AttestationFileTest {
 }''')
     run('javac', '--release', '17', '-d', str(tmp), str(sources[0]), str(test))
     run('java', '-cp', str(tmp), 'com.crdroid.settings.fragments.misc.AttestationFileTest')
-print('PASS Java syntax (not semantic Android compile) for four UI sources')
+print('PASS Java syntax (not semantic Android compile) for five UI sources')

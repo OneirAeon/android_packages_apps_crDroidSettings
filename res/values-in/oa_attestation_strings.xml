@@ -52,4 +52,13 @@
     <string-array name="oa_ts_modes">
         <item>Otomatis</item><item>Leaf hack</item><item>Buat (kunci software)</item><item>Lewati</item><item>Hapus target</item>
     </string-array>
+    <string name="oa_gp_title">Spoofing props game</string>
+    <string name="oa_gp_summary">Ganti field Build untuk aplikasi game terpilih</string>
+    <string name="oa_gp_notice">Setiap paket terdaftar mendapatkan field Build yang dikonfigurasi di prosesnya sendiri. Impor konfigurasi JSON dengan flag "enabled" dan objek "games" yang memetakan nama paket ke override field, contoh {"enabled":true,"games":{"com.example.game":{"MODEL":"SM-S928B","BRAND":"samsung"}}}. Perubahan memulai ulang aplikasi terdaftar.</string>
+    <string name="oa_gp_config">Konfigurasi impor</string>
+    <string name="oa_gp_config_present">Konfigurasi terimpor</string>
+    <string name="oa_gp_import">Impor konfigurasi JSON</string>
+    <string name="oa_gp_edit">Edit konfigurasi JSON</string>
+    <string name="oa_gp_delete">Hapus konfigurasi</string>
+    <string name="oa_gp_delete_confirm">Hapus konfigurasi spoofing props game dan nonaktifkan spoofing? Proses aplikasi terdaftar akan dimulai ulang.</string>
 </resources>

@@ -44,6 +44,12 @@
         android:title="@string/oa_ts_title"
         android:summary="@string/oa_ts_summary"
         android:fragment="com.crdroid.settings.fragments.misc.TrickyStoreSettings" />
+    <Preference
+        android:key="oa_gp_settings"
+        android:icon="@drawable/ic_google"
+        android:title="@string/oa_gp_title"
+        android:summary="@string/oa_gp_summary"
+        android:fragment="com.crdroid.settings.fragments.misc.GamePropsSettings" />
 
     <!-- Unlock FPS for specific games -->
     <com.crdroid.settings.preferences.SystemPropertySwitchPreference
