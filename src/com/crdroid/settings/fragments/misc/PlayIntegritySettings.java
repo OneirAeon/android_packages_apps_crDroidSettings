@@ -68,6 +68,14 @@ public class PlayIntegritySettings extends AttestationSettings {
                 return false;
             });
         }
+        SwitchPreferenceCompat autoRefresh = findPreference("pif_auto_refresh");
+        autoRefresh.setChecked(PifAutoRefresh.INSTANCE.isEnabled(getActivity()));
+        autoRefresh.setOnPreferenceChangeListener((preference, value) -> {
+            PifAutoRefresh.INSTANCE.setEnabled(getActivity(), (Boolean) value);
+            autoRefresh.setChecked((Boolean) value);
+            return false;
+        });
+        PifAutoRefresh.INSTANCE.sync(getActivity());
     }
 
     private JSONObject profile() {
@@ -82,6 +90,8 @@ public class PlayIntegritySettings extends AttestationSettings {
     protected void updatePreferences() {
         boolean present = !mConfig.getString("pif_config", "").isEmpty();
         findPreference("pif_enabled").setEnabled(present);
+        ((SwitchPreferenceCompat) findPreference("pif_auto_refresh")).setChecked(
+                PifAutoRefresh.INSTANCE.isEnabled(getActivity()));
         findPreference("pif_delete").setEnabled(present);
         findPreference("pif_reset").setEnabled(present);
         JSONObject profile = profile();

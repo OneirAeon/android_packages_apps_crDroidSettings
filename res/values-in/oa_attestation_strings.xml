@@ -61,4 +61,10 @@
     <string name="oa_gp_edit">Edit konfigurasi JSON</string>
     <string name="oa_gp_delete">Hapus konfigurasi</string>
     <string name="oa_gp_delete_confirm">Hapus konfigurasi spoofing props game dan nonaktifkan spoofing? Proses aplikasi terdaftar akan dimulai ulang.</string>
+    <string name="oa_pif_auto_refresh_title">Segarkan fingerprint otomatis</string>
+    <string name="oa_pif_auto_refresh_summary">Memeriksa fingerprint Pixel yang lebih baru melalui jaringan lalu menerapkannya</string>
+    <string name="oa_pif_auto_refresh_channel_name">Play Integrity Fix</string>
+    <string name="oa_pif_auto_refresh_channel_description">Memberi tahu ketika fingerprint yang lebih baru diterapkan secara otomatis</string>
+    <string name="oa_pif_auto_refresh_notification_title">Fingerprint diperbarui</string>
+    <string name="oa_pif_auto_refresh_notification_text">Menerapkan fingerprint %1$s yang lebih baru (security patch %2$s) dan menghapus data Play Store.</string>
 </resources>

@@ -64,4 +64,10 @@
     <string name="oa_gp_edit">Edit JSON config</string>
     <string name="oa_gp_delete">Delete config</string>
     <string name="oa_gp_delete_confirm">Delete the saved game props config and disable spoofing? Listed app processes will restart.</string>
+    <string name="oa_pif_auto_refresh_title">Auto-refresh fingerprint</string>
+    <string name="oa_pif_auto_refresh_summary">Checks for a newer Pixel fingerprint over the network and applies it</string>
+    <string name="oa_pif_auto_refresh_channel_name">Play Integrity Fix</string>
+    <string name="oa_pif_auto_refresh_channel_description">Tells you when a newer fingerprint was applied automatically</string>
+    <string name="oa_pif_auto_refresh_notification_title">Fingerprint updated</string>
+    <string name="oa_pif_auto_refresh_notification_text">Applied a newer %1$s fingerprint (security patch %2$s) and cleared Play Store data.</string>
 </resources>
