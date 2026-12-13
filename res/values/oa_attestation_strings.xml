@@ -44,6 +44,11 @@
     <string name="oa_ts_remove">Remove target</string>
     <string name="oa_ts_software_title">Software key generation</string>
     <string name="oa_ts_software_warning">Generate creates a software private key and imports it into Keystore. It does not provide hardware-origin guarantees. Unsupported security protections are rejected. Continue?</string>
+    <string name="oa_ts_rkp_title">Device RKP (Duck)</string>
+    <string name="oa_ts_rkp_enable">Use generated device keybox</string>
+    <string name="oa_ts_rkp_keybox">Device keybox status</string>
+    <string name="oa_ts_rkp_request">Request device keybox now</string>
+    <string name="oa_ts_rkp_confirm">Generate a device keybox through the RKP HAL and Google provisioning? The generated keybox replaces the imported one while enabled. Target app processes will restart.</string>
     <string-array name="oa_ts_modes">
         <item>Auto</item><item>Leaf hack</item><item>Generate (software key)</item><item>Skip</item><item>Remove target</item>
     </string-array>
