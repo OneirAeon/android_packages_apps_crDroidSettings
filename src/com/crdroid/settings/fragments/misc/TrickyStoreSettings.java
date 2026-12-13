@@ -110,14 +110,31 @@ public class TrickyStoreSettings extends AttestationSettings {
         String patch = mConfig.getString("ts_patch", "");
         findPreference("ts_patch").setSummary(patch.isEmpty()
                 ? getString(R.string.oa_ts_patch_summary) : patch);
+        // Live RKP state gates the controls: available HAL, busy stage and last error.
+        Bundle duck = new Bundle();
+        try {
+            duck = android.app.ActivityManager.getService().getDuckRkpState();
+        } catch (Exception ignored) {
+            // Service not ready yet; leave the controls disabled.
+        }
         boolean rkpEnabled = mConfig.getBoolean("duck_rkp_enabled", false);
         boolean rkpPresent = mConfig.getBoolean("duck_keybox_present", false);
+        boolean available = duck.getBoolean("available", false);
+        boolean busy = duck.getBoolean("busy", false);
         findPreference("ts_rkp_enabled").setChecked(rkpEnabled);
-        findPreference("ts_rkp_enabled").setEnabled(rkpPresent || rkpEnabled);
-        findPreference("ts_rkp_request").setEnabled(rkpEnabled);
-        findPreference("ts_rkp_info").setSummary(rkpPresent
-                ? mConfig.getString("duck_keybox_summary", "")
-                : getString(R.string.oa_attestation_empty));
+        findPreference("ts_rkp_enabled").setEnabled(available);
+        findPreference("ts_rkp_request").setEnabled(available && rkpEnabled && !busy);
+        String duckError = duck.getString("error", "");
+        String duckSummary;
+        if (busy) {
+            duckSummary = duck.getString("stage", "idle");
+        } else if (!duckError.isEmpty()) {
+            duckSummary = duckError;
+        } else {
+            duckSummary = rkpPresent ? mConfig.getString("duck_keybox_summary", "")
+                    : getString(R.string.oa_attestation_empty);
+        }
+        findPreference("ts_rkp_info").setSummary(duckSummary);
         PreferenceCategory category = findPreference("ts_target_list");
         category.removeAll();
         targets().forEach((pkg, mode) -> {
