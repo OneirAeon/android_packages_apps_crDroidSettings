@@ -33,6 +33,14 @@ public class TrickyStoreSettings extends AttestationSettings {
         action("ts_targets_edit", () -> edit("ts_targets", R.string.oa_ts_targets_edit,
                 mConfig.getString("ts_targets", ""), true));
         action("ts_add", this::chooseApplication);
+        action("ts_rkp_request", () -> confirm(R.string.oa_ts_rkp_title,
+                R.string.oa_ts_rkp_confirm, () -> work(() -> {
+                    android.app.ActivityManager.getService().provisionDuckRkp();
+                }, true)));
+        findPreference("ts_rkp_enabled").setOnPreferenceChangeListener((preference, value) -> {
+            save("duck_keybox_enabled", Boolean.TRUE.equals(value) ? "1" : "0");
+            return false;
+        });
     }
 
     private Map<String, String> targets() {
@@ -102,6 +110,14 @@ public class TrickyStoreSettings extends AttestationSettings {
         String patch = mConfig.getString("ts_patch", "");
         findPreference("ts_patch").setSummary(patch.isEmpty()
                 ? getString(R.string.oa_ts_patch_summary) : patch);
+        boolean rkpEnabled = mConfig.getBoolean("duck_rkp_enabled", false);
+        boolean rkpPresent = mConfig.getBoolean("duck_keybox_present", false);
+        findPreference("ts_rkp_enabled").setChecked(rkpEnabled);
+        findPreference("ts_rkp_enabled").setEnabled(rkpPresent || rkpEnabled);
+        findPreference("ts_rkp_request").setEnabled(rkpEnabled);
+        findPreference("ts_rkp_info").setSummary(rkpPresent
+                ? mConfig.getString("duck_keybox_summary", "")
+                : getString(R.string.oa_attestation_empty));
         PreferenceCategory category = findPreference("ts_target_list");
         category.removeAll();
         targets().forEach((pkg, mode) -> {

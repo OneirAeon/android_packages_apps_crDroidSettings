@@ -44,6 +44,11 @@
     <string name="oa_ts_remove">Hapus target</string>
     <string name="oa_ts_software_title">Pembuatan kunci software</string>
     <string name="oa_ts_software_warning">Buat menghasilkan kunci privat software dan mengimpornya ke Keystore. Ini tidak menjamin asal hardware. Perlindungan keamanan yang tidak didukung akan ditolak. Lanjutkan?</string>
+    <string name="oa_ts_rkp_title">Device RKP (Duck)</string>
+    <string name="oa_ts_rkp_enable">Gunakan keybox perangkat yang dihasilkan</string>
+    <string name="oa_ts_rkp_keybox">Status keybox perangkat</string>
+    <string name="oa_ts_rkp_request">Minta keybox perangkat sekarang</string>
+    <string name="oa_ts_rkp_confirm">Hasilkan keybox perangkat melalui HAL RKP dan provisioning Google? Keybox yang dihasilkan menggantikan keybox impor saat diaktifkan. Proses aplikasi target akan dimulai ulang.</string>
     <string-array name="oa_ts_modes">
         <item>Otomatis</item><item>Leaf hack</item><item>Buat (kunci software)</item><item>Lewati</item><item>Hapus target</item>
     </string-array>
