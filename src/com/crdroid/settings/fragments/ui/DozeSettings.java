@@ -39,7 +39,7 @@ import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
-import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
 
@@ -51,7 +51,7 @@ import java.util.List;
 import java.util.ArrayList;
 
 @SearchIndexable
-public class DozeSettings extends SettingsPreferenceFragment implements
+public class DozeSettings extends ExpressivePreferenceFragment implements
         Preference.OnPreferenceChangeListener {
 
     public static final String TAG = "DozeSettings";

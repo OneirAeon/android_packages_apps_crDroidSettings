@@ -34,7 +34,7 @@ import androidx.preference.SwitchPreferenceCompat;
 import com.android.internal.logging.nano.MetricsProto;
 
 import com.android.settings.R;
-import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
 
@@ -53,7 +53,7 @@ import lineageos.hardware.LineageHardwareManager;
 import lineageos.providers.LineageSettings;
 
 @SearchIndexable
-public class Buttons extends SettingsPreferenceFragment implements
+public class Buttons extends ExpressivePreferenceFragment implements
         Preference.OnPreferenceChangeListener {
     private static final String TAG = "Buttons";
 
@@ -579,6 +579,16 @@ public class Buttons extends SettingsPreferenceFragment implements
                 Settings.System.ANBI_ENABLED, 0, UserHandle.USER_CURRENT);
         ButtonBacklightBrightness.reset(mContext);
         PowerMenuActions.reset(mContext);
+    }
+
+    @Override
+    protected boolean supportsCategoryReset() {
+        return true;
+    }
+
+    @Override
+    protected void onResetCategory(Context context) {
+        reset(context);
     }
 
     @Override

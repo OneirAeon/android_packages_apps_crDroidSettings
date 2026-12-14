@@ -33,9 +33,9 @@ import androidx.preference.SwitchPreference;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
-import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 
-public class SmartPixels extends SettingsPreferenceFragment {
+public class SmartPixels extends ExpressivePreferenceFragment {
 
     private static final String TAG = "SmartPixels";
 

@@ -31,12 +31,12 @@ import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
-import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 
 import com.crdroid.settings.preferences.colorpicker.ColorPickerPreference;
 import com.crdroid.settings.preferences.CustomSeekBarPreference;
 
-public class BatteryBar extends SettingsPreferenceFragment
+public class BatteryBar extends ExpressivePreferenceFragment
             implements Preference.OnPreferenceChangeListener  {
 
     private static final String PREF_BATT_BAR = "statusbar_battery_bar";

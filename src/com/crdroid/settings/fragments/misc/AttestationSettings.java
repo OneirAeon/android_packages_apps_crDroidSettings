@@ -6,39 +6,23 @@ import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.Configuration;
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.Rect;
-import android.graphics.RectF;
 import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.InputFilter;
 import android.text.InputType;
-import android.util.TypedValue;
-import android.view.View;
 import android.widget.EditText;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.preference.Preference;
-import androidx.preference.PreferenceCategory;
-import androidx.preference.PreferenceGroup;
-import androidx.preference.PreferenceGroupAdapter;
 import androidx.preference.SwitchPreferenceCompat;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
-import com.android.settings.SettingsPreferenceFragment;
-import com.android.settingslib.widget.FooterPreference;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -47,7 +31,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** Common manual configuration UI; never saves private input in fragment state. */
-public abstract class AttestationSettings extends SettingsPreferenceFragment {
+public abstract class AttestationSettings extends ExpressivePreferenceFragment {
     private static final int IMPORT = 41;
     private static final int EXPORT_TARGETS = 42;
     private final ExecutorService mWorker = Executors.newSingleThreadExecutor();
@@ -73,20 +57,6 @@ public abstract class AttestationSettings extends SettingsPreferenceFragment {
             onEnableToggle(Boolean.TRUE.equals(value));
             return false;
         });
-    }
-
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        setDivider(null);
-        RecyclerView list = getListView();
-        if (list != null) {
-            float density = requireContext().getResources().getDisplayMetrics().density;
-            list.setPadding(0, Math.round(8f * density), 0, Math.round(24f * density));
-            list.setClipToPadding(false);
-            list.addItemDecoration(new CardGroupDecoration(requireContext()));
-        }
-        tintPreferenceIcons(getPreferenceScreen());
     }
 
     @Override
@@ -305,7 +275,7 @@ public abstract class AttestationSettings extends SettingsPreferenceFragment {
                     ((SwitchPreferenceCompat) findPreference(enableKey()))
                             .setChecked(config.getBoolean(enableKey(), false));
                     updatePreferences();
-                    tintPreferenceIcons(getPreferenceScreen());
+                    applyExpressiveIconBadges();
                 }
                 if (error) {
                     rejected.run();
@@ -336,149 +306,6 @@ public abstract class AttestationSettings extends SettingsPreferenceFragment {
         } else {
             Toast.makeText(getActivity(), R.string.oa_attestation_error,
                     Toast.LENGTH_LONG).show();
-        }
-    }
-
-    private void tintPreferenceIcons(PreferenceGroup group) {
-        if (group == null || getContext() == null) return;
-        int tint = resolvePrimaryColor(requireContext());
-        for (int i = 0; i < group.getPreferenceCount(); i++) {
-            Preference pref = group.getPreference(i);
-            if (pref instanceof PreferenceGroup) {
-                tintPreferenceIcons((PreferenceGroup) pref);
-            } else if (!(pref instanceof FooterPreference)) {
-                Drawable icon = pref.getIcon();
-                if (icon != null) {
-                    Drawable wrapped = icon.mutate();
-                    wrapped.setTint(tint);
-                    pref.setIcon(wrapped);
-                }
-            }
-        }
-    }
-
-    private static boolean isNightMode(Context ctx) {
-        return (ctx.getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-    }
-
-    private static int resolvePrimaryColor(Context ctx) {
-        int res = isNightMode(ctx)
-                ? android.R.color.system_accent1_200
-                : android.R.color.system_accent1_600;
-        try {
-            return ctx.getColor(res);
-        } catch (RuntimeException ignored) {
-            TypedValue tv = new TypedValue();
-            if (ctx.getTheme().resolveAttribute(android.R.attr.colorAccent, tv, true)
-                    && tv.type >= TypedValue.TYPE_FIRST_COLOR_INT
-                    && tv.type <= TypedValue.TYPE_LAST_COLOR_INT) {
-                return tv.data;
-            }
-            return isNightMode(ctx) ? 0xFFA8C7FA : 0xFF0B57D0;
-        }
-    }
-
-    /** Groups contiguous regular preferences into borderless Material 3 cards matching Routines. */
-    private static final class CardGroupDecoration extends RecyclerView.ItemDecoration {
-        private final Paint mFill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final float mRadius;
-        private final int mHorizontal;
-        private final int mGroupTop;
-        private final int mGroupBottom;
-
-        CardGroupDecoration(Context ctx) {
-            float density = ctx.getResources().getDisplayMetrics().density;
-            mRadius = 16f * density;
-            mHorizontal = Math.round(16f * density);
-            mGroupTop = Math.round(4f * density);
-            mGroupBottom = Math.round(12f * density);
-            mFill.setStyle(Paint.Style.FILL);
-            mFill.setColor(resolveSurfaceVariantColor(ctx));
-        }
-
-        private static int resolveSurfaceVariantColor(Context ctx) {
-            int res = isNightMode(ctx)
-                    ? android.R.color.system_neutral2_700
-                    : android.R.color.system_neutral2_100;
-            try {
-                return ctx.getColor(res);
-            } catch (RuntimeException ignored) {
-                return isNightMode(ctx) ? 0xFF3E4148 : 0xFFE3E6EC;
-            }
-        }
-
-        private static Preference getPreference(RecyclerView parent, int position) {
-            RecyclerView.Adapter<?> adapter = parent.getAdapter();
-            if (!(adapter instanceof PreferenceGroupAdapter) || position < 0
-                    || position >= adapter.getItemCount()) {
-                return null;
-            }
-            return ((PreferenceGroupAdapter) adapter).getItem(position);
-        }
-
-        private static boolean isCardItem(Preference pref) {
-            return pref != null && !(pref instanceof PreferenceCategory)
-                    && !(pref instanceof FooterPreference);
-        }
-
-        private static boolean sameCardGroup(Preference a, Preference b) {
-            if (!isCardItem(a) || !isCardItem(b)) return false;
-            return a.getParent() == b.getParent();
-        }
-
-        @Override
-        public void getItemOffsets(@NonNull Rect outRect, @NonNull View view,
-                @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
-            int pos = parent.getChildAdapterPosition(view);
-            if (pos == RecyclerView.NO_POSITION) return;
-            Preference cur = getPreference(parent, pos);
-            if (isCardItem(cur)) {
-                outRect.left = mHorizontal;
-                outRect.right = mHorizontal;
-                if (!sameCardGroup(cur, getPreference(parent, pos - 1))) {
-                    outRect.top = mGroupTop;
-                }
-                if (!sameCardGroup(cur, getPreference(parent, pos + 1))) {
-                    outRect.bottom = mGroupBottom;
-                }
-            }
-        }
-
-        @Override
-        public void onDraw(@NonNull Canvas canvas, @NonNull RecyclerView parent,
-                @NonNull RecyclerView.State state) {
-            int childCount = parent.getChildCount();
-            int i = 0;
-            while (i < childCount) {
-                View first = parent.getChildAt(i);
-                int pos = parent.getChildAdapterPosition(first);
-                Preference firstPref = getPreference(parent, pos);
-                if (!isCardItem(firstPref)) {
-                    i++;
-                    continue;
-                }
-                int j = i;
-                while (j + 1 < childCount) {
-                    View next = parent.getChildAt(j + 1);
-                    int prevPos = parent.getChildAdapterPosition(parent.getChildAt(j));
-                    int nextPos = parent.getChildAdapterPosition(next);
-                    if (nextPos == prevPos + 1
-                            && sameCardGroup(firstPref, getPreference(parent, nextPos))) {
-                        j++;
-                    } else {
-                        break;
-                    }
-                }
-                View last = parent.getChildAt(j);
-                RectF bounds = new RectF(
-                        first.getLeft(),
-                        first.getTop(),
-                        first.getRight(),
-                        last.getBottom());
-                canvas.drawRoundRect(bounds, mRadius, mRadius, mFill);
-                i = j + 1;
-            }
         }
     }
 }

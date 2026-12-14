@@ -40,12 +40,12 @@ import androidx.preference.SwitchPreference;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
-import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 
 import java.util.List;
 import java.util.ArrayList;
 
-public class EdgeLightSettings extends SettingsPreferenceFragment implements
+public class EdgeLightSettings extends ExpressivePreferenceFragment implements
         Preference.OnPreferenceChangeListener {
 
     @Override

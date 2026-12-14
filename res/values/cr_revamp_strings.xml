@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 OneirAeon
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<resources>
+    <!-- Home Hub -->
+    <string name="cr_revamp_brand_title">crDroid</string>
+    <string name="cr_revamp_all_categories">All categories</string>
+    <string name="cr_revamp_search_hint">Search crDroid settings</string>
+    <string name="cr_revamp_search_empty">No matching settings found</string>
+    <string name="cr_revamp_more_options">More options</string>
+    <string name="cr_revamp_reset_category_title">Reset this category?</string>
+    <string name="cr_revamp_reset_category_message">All tweaks in this section will be restored to their default values.</string>
+
+    <!-- Hero Carousel -->
+    <string name="cr_revamp_hero_look_title">Look &amp; Feel</string>
+    <string name="cr_revamp_hero_look_subtitle">Themes, Monet &amp; icons</string>
+    <string name="cr_revamp_hero_integrity_title">Integrity &amp; Spoofing</string>
+    <string name="cr_revamp_hero_integrity_subtitle">PIF, TrickyStore &amp; hiding</string>
+    <string name="cr_revamp_hero_routines_title">Routines &amp; Sidebar</string>
+    <string name="cr_revamp_hero_routines_subtitle">Automation &amp; freeform</string>
+
+    <!-- Integrity & Spoofing Hub -->
+    <string name="cr_revamp_integrity_title">Integrity &amp; Spoofing</string>
+    <string name="cr_revamp_integrity_status_active">Device Attestation Active</string>
+    <string name="cr_revamp_integrity_status_idle">Attestation Standby</string>
+    <string name="cr_revamp_integrity_chip_pif_on">PIF: Active</string>
+    <string name="cr_revamp_integrity_chip_pif_off">PIF: Off</string>
+    <string name="cr_revamp_integrity_chip_ts_count">TS: %1$d targets</string>
+    <string name="cr_revamp_integrity_chip_ts_off">TS: Off</string>
+    <string name="cr_revamp_integrity_chip_gp_on">GameProps: On</string>
+    <string name="cr_revamp_integrity_chip_gp_off">GameProps: Off</string>
+    <string name="cr_revamp_integrity_cat_attestation">Attestation &amp; Spoofing</string>
+    <string name="cr_revamp_integrity_cat_app_spoof">App Spoofing</string>
+    <string name="cr_revamp_integrity_cat_privacy">Privacy &amp; Hiding</string>
+    <string name="cr_revamp_integrity_footer">Changes take effect after restarting target apps.</string>
+    <string name="cr_revamp_integrity_pif_auto_on">Active • Auto-refresh on</string>
+    <string name="cr_revamp_integrity_pif_auto_off">Active • Manual profile</string>
+    <string name="cr_revamp_integrity_pif_disabled">Disabled</string>
+    <string name="cr_revamp_integrity_ts_summary">Keybox loaded • %1$d targets</string>
+    <string name="cr_revamp_integrity_ts_nokeybox">No keybox • %1$d targets</string>
+    <string name="cr_revamp_integrity_ts_disabled">Disabled</string>
+    <string name="cr_revamp_integrity_gp_active">Active • %1$d games configured</string>
+    <string name="cr_revamp_integrity_gp_disabled">Unlock higher FPS &amp; per-app spoof</string>
+    <string name="cr_revamp_integrity_apps_selected">%1$d apps selected</string>
+    <string name="cr_revamp_integrity_apps_none">No apps selected</string>
+    <string name="cr_revamp_integrity_apps_hidden">Active • %1$d apps hidden</string>
+
+    <!-- Status Bar Revamp -->
+    <string name="cr_revamp_live_preview">Live preview</string>
+    <string name="cr_revamp_cat_customize">Customize</string>
+    <string name="cr_revamp_cat_quick_toggles">Quick toggles</string>
+    <string name="cr_revamp_sb_battery_title">Battery Style</string>
+    <string name="cr_revamp_sb_icons_title">Icons &amp; Logo</string>
+    <string name="cr_revamp_sb_icons_summary">System icons, privacy indicators, logo &amp; padding</string>
+    <string name="cr_revamp_sb_clock_title">Clock &amp; Date</string>
+    <string name="cr_revamp_sb_clock_seconds_on">Show seconds</string>
+    <string name="cr_revamp_sb_clock_24h">24-hour</string>
+    <string name="cr_revamp_sb_clock_12h">12-hour</string>
+    <string name="cr_revamp_sb_traffic_active">Active</string>
+    <string name="cr_revamp_sb_traffic_hidden">Hidden</string>
+
+    <!-- Misc Categories -->
+    <string name="cr_revamp_misc_cat_multitasking">Multitasking &amp; Automation</string>
+    <string name="cr_revamp_misc_cat_system">System Tweaks</string>
+    <string name="cr_revamp_misc_cat_sensors">Gestures &amp; Sensors</string>
+
+    <!-- Look & Feel Categories -->
+    <string name="cr_revamp_ui_cat_theme">Themes &amp; Monet</string>
+    <string name="cr_revamp_ui_cat_icons">Icons &amp; Fonts</string>
+    <string name="cr_revamp_ui_cat_display">Display &amp; Animations</string>
+</resources>

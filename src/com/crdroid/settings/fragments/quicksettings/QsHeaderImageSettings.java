@@ -36,7 +36,7 @@ import androidx.preference.Preference.OnPreferenceChangeListener;
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
 import com.android.settings.search.BaseSearchIndexProvider;
-import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 import com.android.settingslib.search.SearchIndexable;
 
 import java.util.List;
@@ -46,7 +46,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @SearchIndexable
-public class QsHeaderImageSettings extends SettingsPreferenceFragment implements
+public class QsHeaderImageSettings extends ExpressivePreferenceFragment implements
         OnPreferenceChangeListener {
 
     private static final String CUSTOM_HEADER_BROWSE = "custom_header_browse";

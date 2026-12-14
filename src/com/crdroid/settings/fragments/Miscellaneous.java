@@ -29,7 +29,7 @@ import androidx.preference.PreferenceScreen;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
-import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
 
@@ -42,7 +42,7 @@ import lineageos.providers.LineageSettings;
 import static org.lineageos.internal.util.DeviceKeysConstants.*;
 
 @SearchIndexable
-public class Miscellaneous extends SettingsPreferenceFragment implements
+public class Miscellaneous extends ExpressivePreferenceFragment implements
         Preference.OnPreferenceChangeListener {
 
     public static final String TAG = "Miscellaneous";
@@ -68,8 +68,8 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
         mPocketJudge = (Preference) prefScreen.findPreference(POCKET_JUDGE);
         boolean mPocketJudgeSupported = res.getBoolean(
                 com.android.internal.R.bool.config_pocketModeSupported);
-        if (!mPocketJudgeSupported)
-            prefScreen.removePreference(mPocketJudge);
+        if (!mPocketJudgeSupported && mPocketJudge != null && mPocketJudge.getParent() != null)
+            mPocketJudge.getParent().removePreference(mPocketJudge);
 
         Action threeFingersSwipeAction = Action.fromSettings(getContentResolver(),
                 LineageSettings.System.KEY_THREE_FINGERS_SWIPE_ACTION,
@@ -117,6 +117,16 @@ public class Miscellaneous extends SettingsPreferenceFragment implements
         SystemProperties.set(SYS_PHOTOS_SPOOF, "true");
         SystemProperties.set(SYS_NETFLIX_SPOOF, "false");
         SensorBlock.reset(mContext);
+    }
+
+    @Override
+    protected boolean supportsCategoryReset() {
+        return true;
+    }
+
+    @Override
+    protected void onResetCategory(Context context) {
+        reset(context);
     }
 
     @Override

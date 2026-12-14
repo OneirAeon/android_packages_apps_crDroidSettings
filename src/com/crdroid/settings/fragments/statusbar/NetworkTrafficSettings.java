@@ -23,10 +23,10 @@ import android.os.UserHandle;
 import android.provider.Settings;
 
 import com.android.settings.R;
-import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 import com.android.internal.logging.nano.MetricsProto;
 
-public class NetworkTrafficSettings extends SettingsPreferenceFragment {
+public class NetworkTrafficSettings extends ExpressivePreferenceFragment {
 
     private static final String TAG = "NetworkTrafficSettings";
 

@@ -35,7 +35,7 @@ import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
-import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
 
@@ -49,7 +49,7 @@ import java.util.ArrayList;
 import lineageos.providers.LineageSettings;
 
 @SearchIndexable
-public class Sound extends SettingsPreferenceFragment {
+public class Sound extends ExpressivePreferenceFragment {
 
     public static final String TAG = "Sound";
 
@@ -113,6 +113,16 @@ public class Sound extends SettingsPreferenceFragment {
         } catch (PackageManager.NameNotFoundException e) {
             return false;
         }
+    }
+
+    @Override
+    protected boolean supportsCategoryReset() {
+        return true;
+    }
+
+    @Override
+    protected void onResetCategory(Context context) {
+        reset(context);
     }
 
     @Override

@@ -32,7 +32,7 @@ import androidx.preference.Preference.OnPreferenceChangeListener;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
-import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
 
@@ -43,7 +43,7 @@ import com.crdroid.settings.fragments.ui.MonetSettings;
 import java.util.List;
 
 @SearchIndexable
-public class UserInterface extends SettingsPreferenceFragment {
+public class UserInterface extends ExpressivePreferenceFragment {
 
     public static final String TAG = "UserInterface";
 
@@ -67,14 +67,17 @@ public class UserInterface extends SettingsPreferenceFragment {
 
         if (TextUtils.isEmpty(displayCutout)) {
             mShowCutoutForce = (Preference) findPreference(KEY_FORCE_FULL_SCREEN);
-            prefScreen.removePreference(mShowCutoutForce);
+            if (mShowCutoutForce != null && mShowCutoutForce.getParent() != null) {
+                mShowCutoutForce.getParent().removePreference(mShowCutoutForce);
+            }
         }
 
         mSmartPixels = (Preference) prefScreen.findPreference(SMART_PIXELS);
         boolean mSmartPixelsSupported = getResources().getBoolean(
                 com.android.internal.R.bool.config_supportSmartPixels);
-        if (!mSmartPixelsSupported)
-            prefScreen.removePreference(mSmartPixels);
+        if (!mSmartPixelsSupported && mSmartPixels != null && mSmartPixels.getParent() != null) {
+            mSmartPixels.getParent().removePreference(mSmartPixels);
+        }
     }
 
     public static void reset(Context mContext) {
@@ -87,6 +90,16 @@ public class UserInterface extends SettingsPreferenceFragment {
         DozeSettings.reset(mContext);
         MonetSettings.reset(mContext);
         SmartPixels.reset(mContext);
+    }
+
+    @Override
+    protected boolean supportsCategoryReset() {
+        return true;
+    }
+
+    @Override
+    protected void onResetCategory(Context context) {
+        reset(context);
     }
 
     @Override

@@ -33,7 +33,7 @@ import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
-import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
 
@@ -45,7 +45,7 @@ import com.crdroid.settings.preferences.CustomSeekBarPreference;
 import java.util.List;
 
 @SearchIndexable
-public class Notifications extends SettingsPreferenceFragment implements
+public class Notifications extends ExpressivePreferenceFragment implements
         Preference.OnPreferenceChangeListener {
 
     public static final String TAG = "Notifications";
@@ -174,6 +174,16 @@ public class Notifications extends SettingsPreferenceFragment implements
         Settings.System.putIntForUser(resolver,
                 Settings.System.HEADS_UP_TIMEOUT, getDefaultDecay(mContext), UserHandle.USER_CURRENT);
         IslandSettings.reset(mContext);
+    }
+
+    @Override
+    protected boolean supportsCategoryReset() {
+        return true;
+    }
+
+    @Override
+    protected void onResetCategory(Context context) {
+        reset(context);
     }
 
     @Override

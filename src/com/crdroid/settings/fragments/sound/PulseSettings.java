@@ -29,11 +29,11 @@ import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
-import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 
 import com.crdroid.settings.preferences.colorpicker.ColorPickerPreference;
 
-public class PulseSettings extends SettingsPreferenceFragment implements
+public class PulseSettings extends ExpressivePreferenceFragment implements
         Preference.OnPreferenceChangeListener {
 
     private static final String TAG = PulseSettings.class.getSimpleName();

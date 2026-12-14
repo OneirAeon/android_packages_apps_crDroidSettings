@@ -25,6 +25,7 @@ import android.os.UserHandle;
 import android.provider.Settings;
 import android.text.format.DateFormat;
 import android.view.Menu;
+import android.view.View;
 import android.widget.EditText;
 
 import androidx.preference.ListPreference;
@@ -34,20 +35,23 @@ import androidx.preference.Preference.OnPreferenceChangeListener;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
-import com.android.settings.SettingsPreferenceFragment;
 
 import com.crdroid.settings.preferences.CustomSeekBarPreference;
 import com.crdroid.settings.preferences.SystemSettingListPreference;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
+import com.crdroid.settings.utils.DeviceUtils;
 
 import java.util.Date;
 
 import lineageos.preference.LineageSystemSettingListPreference;
 import lineageos.providers.LineageSettings;
 
-public class Clock extends SettingsPreferenceFragment
+public class Clock extends ExpressivePreferenceFragment
             implements Preference.OnPreferenceChangeListener  {
 
     private static final String TAG = "Clock";
+
+    private static final String STATUS_BAR_CLOCK_STYLE = "status_bar_clock";
 
     private static final String STATUS_BAR_AM_PM = "status_bar_am_pm";
     private static final String CLOCK_DATE_DISPLAY = "status_bar_clock_date_display";
@@ -72,6 +76,24 @@ public class Clock extends SettingsPreferenceFragment
         addPreferencesFromResource(R.xml.status_bar_clock);
 
         ContentResolver resolver = getActivity().getContentResolver();
+        Context mContext = getActivity().getApplicationContext();
+
+        LineageSystemSettingListPreference statusBarClock =
+                (LineageSystemSettingListPreference) findPreference(STATUS_BAR_CLOCK_STYLE);
+        if (statusBarClock != null) {
+            if (getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) {
+                if (DeviceUtils.hasCenteredCutout(mContext)) {
+                    statusBarClock.setEntries(R.array.status_bar_clock_position_entries_notch_rtl);
+                    statusBarClock.setEntryValues(R.array.status_bar_clock_position_values_notch_rtl);
+                } else {
+                    statusBarClock.setEntries(R.array.status_bar_clock_position_entries_rtl);
+                    statusBarClock.setEntryValues(R.array.status_bar_clock_position_values_rtl);
+                }
+            } else if (DeviceUtils.hasCenteredCutout(mContext)) {
+                statusBarClock.setEntries(R.array.status_bar_clock_position_entries_notch);
+                statusBarClock.setEntryValues(R.array.status_bar_clock_position_values_notch);
+            }
+        }
 
         mStatusBarAmPm =
                 (LineageSystemSettingListPreference) findPreference(STATUS_BAR_AM_PM);

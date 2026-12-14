@@ -25,7 +25,7 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
 
 import com.android.internal.logging.nano.MetricsProto;
-import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
 
@@ -35,7 +35,7 @@ import java.util.List;
 import java.util.ArrayList;
 
 @SearchIndexable
-public class About extends SettingsPreferenceFragment {
+public class About extends ExpressivePreferenceFragment {
 
     public static final String TAG = "About";
 

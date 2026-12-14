@@ -1,5 +1,6 @@
 /*
- * Copyright (C) 2017-2022 crDroid Android Project
+ * Copyright (C) 2017-2024 crDroid Android Project
+ * Copyright (C) 2026 OneirAeon
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,29 +20,19 @@ package com.crdroid.settings;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.MotionEvent;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
-import android.widget.LinearLayout;
 
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentPagerAdapter;
-import androidx.viewpager.widget.ViewPager;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
 import com.android.settings.SettingsPreferenceFragment;
 
-import com.crdroid.settings.fragments.About;
 import com.crdroid.settings.fragments.Buttons;
 import com.crdroid.settings.fragments.LockScreen;
 import com.crdroid.settings.fragments.Miscellaneous;
@@ -51,80 +42,76 @@ import com.crdroid.settings.fragments.QuickSettings;
 import com.crdroid.settings.fragments.Sound;
 import com.crdroid.settings.fragments.StatusBar;
 import com.crdroid.settings.fragments.UserInterface;
+import com.crdroid.settings.ui.CrDroidLauncher;
+import com.crdroid.settings.ui.ExpressivePalette;
 
 public class crDroidSettingsLayout extends SettingsPreferenceFragment {
 
     private static final String TAG = "crDroidSettingsLayout";
-    ViewPager mViewPager;
-    ViewGroup mContainer;
-    PagerSlidingTabStrip mTabs;
-    SectionsPagerAdapter mSectionsPagerAdapter;
-    protected Context mContext;
-
-    private static final int MENU_RESET = Menu.FIRST;
+    private View mHostAppBar;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getActivity().setTitle(R.string.crdroid_settings_title);
+        setHasOptionsMenu(false);
+        Activity activity = getActivity();
+        if (activity != null) {
+            activity.setTitle(R.string.crdroid_settings_title);
+        }
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        mContainer = container;
-        View view = inflater.inflate(R.layout.crdroid_settings, container, false);
-        mViewPager = (ViewPager) view.findViewById(R.id.viewpager);
-        mTabs = (PagerSlidingTabStrip) view.findViewById(R.id.tabs);
-        mSectionsPagerAdapter = new SectionsPagerAdapter(getFragmentManager());
-        mViewPager.setAdapter(mSectionsPagerAdapter);
-        mViewPager.setClipChildren(true);
-        mViewPager.setClipToPadding(true);
-        mTabs.setViewPager(mViewPager);
-        mContext = getActivity().getApplicationContext();
-
-        return view;
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
+        Context ctx = requireContext();
+        return CrDroidLauncher.createHomeView(ctx, () -> showResetAllDialog(getActivity()));
     }
 
     @Override
-    public void onActivityCreated(Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        Activity activity = getActivity();
+        if (activity != null) {
+            // Hide Settings host CollapsingToolbar so the custom M3 Expressive header
+            // renders cleanly without a double title bar.
+            mHostAppBar = activity.findViewById(R.id.app_bar);
+            if (mHostAppBar != null) {
+                mHostAppBar.setVisibility(View.GONE);
+            }
+            if (activity.getWindow() != null) {
+                activity.getWindow().setStatusBarColor(ExpressivePalette.pageBackground(activity));
+            }
+        }
     }
 
     @Override
-    public void onSaveInstanceState(Bundle saveState) {
-        super.onSaveInstanceState(saveState);
-    }
-
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        menu.add(0, MENU_RESET, 0, R.string.reset_settings_title)
-                .setIcon(R.drawable.ic_reset)
-                .setAlphabeticShortcut('r')
-                .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM |
-                        MenuItem.SHOW_AS_ACTION_WITH_TEXT);
+    public void onDestroyView() {
+        if (mHostAppBar != null) {
+            mHostAppBar.setVisibility(View.VISIBLE);
+            mHostAppBar = null;
+        }
+        super.onDestroyView();
     }
 
     public void resetAll(Context context) {
-        new ResetAllTask(context).execute();
+        if (context == null) return;
+        new ResetAllTask(context.getApplicationContext()).execute();
     }
 
     public void showResetAllDialog(Context context) {
+        if (context == null) return;
         new AlertDialog.Builder(context)
                 .setTitle(R.string.reset_settings_title)
                 .setMessage(R.string.reset_settings_message)
-                .setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int id) {
-                        resetAll(context);
-                    }
-                })
+                .setPositiveButton(R.string.ok, (dialog, id) -> resetAll(context))
                 .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 
     private class ResetAllTask extends AsyncTask<Void, Void, Void> {
-        private Context rContext;
+        private final Context rContext;
 
-        public ResetAllTask(Context context) {
+        ResetAllTask(Context context) {
             super();
             rContext = context;
         }
@@ -140,77 +127,19 @@ public class crDroidSettingsLayout extends SettingsPreferenceFragment {
             Sound.reset(rContext);
             StatusBar.reset(rContext);
             UserInterface.reset(rContext);
-            finish();
-            startActivity(getIntent());
             return null;
         }
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case MENU_RESET:
-                 showResetAllDialog(getActivity());
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    class SectionsPagerAdapter extends FragmentPagerAdapter {
-
-        String titles[] = getTitles();
-        private Fragment frags[] = new Fragment[titles.length];
-
-        public SectionsPagerAdapter(FragmentManager fm) {
-            super(fm);
-            frags[0] = new StatusBar();
-            frags[1] = new QuickSettings();
-            frags[2] = new LockScreen();
-            frags[3] = new Navigation();
-            frags[4] = new Buttons();
-            frags[5] = new UserInterface();
-            frags[6] = new Notifications();
-            frags[7] = new Sound();
-            frags[8] = new Miscellaneous();
-            frags[9] = new About();
-        }
 
         @Override
-        public Fragment getItem(int position) {
-            return frags[position];
+        protected void onPostExecute(Void result) {
+            if (isAdded() && getActivity() != null) {
+                getActivity().recreate();
+            }
         }
-
-        @Override
-        public int getCount() {
-            return frags.length;
-        }
-
-        @Override
-        public CharSequence getPageTitle(int position) {
-            return titles[position];
-        }
-    }
-
-    private String[] getTitles() {
-        String titleString[];
-        titleString = new String[] {
-            getString(R.string.statusbar_title),
-            getString(R.string.quicksettings_title),
-            getString(R.string.lockscreen_title),
-            getString(R.string.navigation_title),
-            getString(R.string.button_title),
-            getString(R.string.ui_title),
-            getString(R.string.notifications_title),
-            getString(R.string.sound_title),
-            getString(R.string.misc_title),
-            getString(R.string.about_crdroid)
-        };
-        return titleString;
     }
 
     @Override
     public int getMetricsCategory() {
         return MetricsProto.MetricsEvent.CRDROID_SETTINGS;
-     }
+    }
 }

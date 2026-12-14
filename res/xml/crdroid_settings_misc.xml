@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
      Copyright (C) 2016-2024 crDroid Android Project
+     Copyright (C) 2026 OneirAeon
 
      Licensed under the Apache License, Version 2.0 (the "License");
      you may not use this file except in compliance with the License.
@@ -18,170 +19,104 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:settings="http://schemas.android.com/apk/res/com.android.settings">
 
-    <!-- Gaming mode -->
-    <Preference
-        android:key="gaming_mode"
-        android:icon="@drawable/ic_gaming"
-        android:title="@string/gaming_mode_title"
-        android:summary="@string/gaming_mode_summary">
+    <PreferenceCategory
+        android:title="@string/cr_revamp_misc_cat_multitasking">
 
-        <intent
-            android:action="android.intent.action.MAIN"
-            android:targetPackage="io.chaldeaprjkt.gamespace"
-            android:targetClass="io.chaldeaprjkt.gamespace.settings.SettingsActivity" />
-    </Preference>
+        <!-- Routines -->
+        <Preference
+            android:key="routines"
+            android:icon="@drawable/ic_routines"
+            android:title="@string/routines_title"
+            android:summary="@string/routines_summary">
+            <intent
+                android:targetPackage="com.android.settings"
+                android:targetClass="com.android.settings.routines.RoutinesActivity" />
+        </Preference>
 
-    <!-- Manual attestation configuration, using native A14 preferences. -->
-    <Preference
-        android:key="oa_pif_settings"
-        android:icon="@drawable/ic_google"
-        android:title="@string/oa_pif_title"
-        android:summary="@string/oa_pif_summary"
-        android:fragment="com.crdroid.settings.fragments.misc.PlayIntegritySettings" />
-    <Preference
-        android:key="oa_ts_settings"
-        android:icon="@drawable/ic_google"
-        android:title="@string/oa_ts_title"
-        android:summary="@string/oa_ts_summary"
-        android:fragment="com.crdroid.settings.fragments.misc.TrickyStoreSettings" />
-    <Preference
-        android:key="oa_gp_settings"
-        android:icon="@drawable/ic_google"
-        android:title="@string/oa_gp_title"
-        android:summary="@string/oa_gp_summary"
-        android:fragment="com.crdroid.settings.fragments.misc.GamePropsSettings" />
+        <!-- Sidebar -->
+        <Preference
+            android:key="sidebar"
+            android:icon="@drawable/ic_floating"
+            android:title="@string/sidebar_title"
+            android:summary="@string/sidebar_summary">
+            <intent
+                android:action="com.android.settings.action.IA_SETTINGS"
+                android:targetPackage="com.libremobileos.sidebar"
+                android:targetClass="com.libremobileos.sidebar.ui.sidebar.SidebarSettingsActivity" />
+        </Preference>
 
-    <!-- Unlock FPS for specific games -->
-    <com.crdroid.settings.preferences.SystemPropertySwitchPreference
-        android:key="persist.sys.pixelprops.games"
-        android:icon="@drawable/ic_backup"
-        android:title="@string/use_games_spoof_title"
-        android:summary="@string/use_games_spoof_summary" />
+        <!-- Gaming mode -->
+        <Preference
+            android:key="gaming_mode"
+            android:icon="@drawable/ic_gaming"
+            android:title="@string/gaming_mode_title"
+            android:summary="@string/gaming_mode_summary">
+            <intent
+                android:action="android.intent.action.MAIN"
+                android:targetPackage="io.chaldeaprjkt.gamespace"
+                android:targetClass="io.chaldeaprjkt.gamespace.settings.SettingsActivity" />
+        </Preference>
 
-    <!-- Unlimited google photos storage -->
-    <com.crdroid.settings.preferences.SystemPropertySwitchPreference
-        android:key="persist.sys.pixelprops.gphotos"
-        android:icon="@drawable/ic_backup"
-        android:title="@string/use_photos_spoof_title"
-        android:summary="@string/use_photos_spoof_summary"
-        android:defaultValue="true" />
+    </PreferenceCategory>
 
-    <!-- Netflix -->
-    <com.crdroid.settings.preferences.SystemPropertySwitchPreference
-        android:key="persist.sys.pixelprops.netflix"
-        android:icon="@drawable/ic_netflix"
-        android:title="@string/netflix_spoof_title"
-        android:summary="@string/netflix_spoof_summary"
-        android:defaultValue="false" />
+    <PreferenceCategory
+        android:title="@string/cr_revamp_misc_cat_system">
 
-    <!-- Google services
-    <Preference
-        android:key="gms_enabled_settings"
-        android:icon="@drawable/ic_google"
-        android:title="@string/gms_enabled_title"
-        android:summary="@string/gms_enabled_summary"
-        android:fragment="com.crdroid.settings.fragments.misc.GmsSwitch"/> -->
+        <!-- Application downgrade -->
+        <com.crdroid.settings.preferences.GlobalSettingSwitchPreference
+            android:key="pm_downgrade_allowed"
+            android:icon="@drawable/ic_arrow_down_box"
+            android:title="@string/app_downgrade_title"
+            android:summary="@string/app_downgrade_summary"
+            android:defaultValue="false" />
 
-    <!-- Parallel space
-    <Preference
-        android:key="parallel_space"
-        android:icon="@drawable/ic_parallel_space"
-        android:title="@string/laboratory_parallel_space_title"
-        android:summary="@string/laboratory_parallel_space_summary">
-        <intent
-            android:targetPackage="ink.kscope.parallelspace"
-            android:targetClass="ink.kscope.parallelspace.MainActivity" />
-    </Preference> -->
+        <!-- No storage restrict -->
+        <com.crdroid.settings.preferences.GlobalSettingSwitchPreference
+            android:key="no_storage_restrict"
+            android:icon="@drawable/ic_storage_unrestrict"
+            android:title="@string/no_storage_restrict_title"
+            android:summary="@string/no_storage_restrict_summary"
+            android:defaultValue="false" />
 
-    <!-- Application downgrade -->
-    <com.crdroid.settings.preferences.GlobalSettingSwitchPreference
-        android:key="pm_downgrade_allowed"
-        android:icon="@drawable/ic_arrow_down_box"
-        android:title="@string/app_downgrade_title"
-        android:summary="@string/app_downgrade_summary"
-        android:defaultValue="false" />
+        <!-- Disable Flash SMS -->
+        <com.crdroid.settings.preferences.SystemSettingSwitchPreference
+            android:key="disable_flash_sms"
+            android:icon="@drawable/ic_flash_sms"
+            android:title="@string/disable_flash_sms_title"
+            android:summary="@string/disable_flash_sms_summary"
+            android:defaultValue="false" />
 
-    <!-- No storage restrict -->
-    <com.crdroid.settings.preferences.GlobalSettingSwitchPreference
-        android:key="no_storage_restrict"
-        android:icon="@drawable/ic_storage_unrestrict"
-        android:title="@string/no_storage_restrict_title"
-        android:summary="@string/no_storage_restrict_summary"
-        android:defaultValue="false" />
+    </PreferenceCategory>
 
-    <!-- Disable Flash SMS -->
-    <com.crdroid.settings.preferences.SystemSettingSwitchPreference
-        android:key="disable_flash_sms"
-        android:icon="@drawable/ic_flash_sms"
-        android:title="@string/disable_flash_sms_title"
-        android:summary="@string/disable_flash_sms_summary"
-        android:defaultValue="false" />
+    <PreferenceCategory
+        android:title="@string/cr_revamp_misc_cat_sensors">
 
-    <!-- Hide developer status -->
-    <Preference
-        android:key="hide_developer_status"
-        android:icon="@drawable/ic_hide_apps"
-        android:title="@string/hide_developer_status_title"
-        android:summary="@string/hide_developer_status_summary"
-        android:fragment="com.android.settings.security.HideDeveloperStatusSettings" />
+        <!-- Three fingers swipe action -->
+        <ListPreference
+            android:key="three_fingers_swipe"
+            android:icon="@drawable/ic_three_finger_gesture"
+            android:dialogTitle="@string/three_fingers_swipe_title"
+            android:title="@string/three_fingers_swipe_title"
+            android:entries="@array/hardware_keys_action_entries"
+            android:entryValues="@array/hardware_keys_action_values"
+            android:persistent="false" />
 
-    <!-- Hide applist -->
-    <Preference
-        android:key="hide_applist"
-        android:icon="@drawable/ic_hide_apps"
-        android:title="@string/hide_applist_title"
-        android:summary="@string/hide_applist_summary"
-        android:fragment="com.android.settings.security.HideAppListSettings" />
+        <!-- Sensor block per package -->
+        <Preference
+            android:key="sensor_block_settings"
+            android:icon="@drawable/ic_remote"
+            android:title="@string/sensor_block_title"
+            android:summary="@string/sensor_block_summary"
+            android:fragment="com.crdroid.settings.fragments.misc.SensorBlock" />
 
-    <!-- Sidebar -->
-    <Preference
-        android:key="sidebar"
-        android:icon="@drawable/ic_floating"
-        android:title="@string/sidebar_title"
-        android:summary="@string/sidebar_summary">
+        <!-- Pocket Judge -->
+        <com.crdroid.settings.preferences.SystemSettingSwitchPreference
+            android:key="pocket_judge"
+            android:icon="@drawable/ic_pocket"
+            android:title="@string/pocket_judge_title"
+            android:summary="@string/pocket_judge_summary"
+            android:defaultValue="false" />
 
-        <intent
-            android:action="com.android.settings.action.IA_SETTINGS"
-            android:targetPackage="com.libremobileos.sidebar"
-            android:targetClass="com.libremobileos.sidebar.ui.sidebar.SidebarSettingsActivity" />
-    </Preference>
-
-    <!-- Routines -->
-    <Preference
-        android:key="routines"
-        android:icon="@drawable/ic_routines"
-        android:title="@string/routines_title"
-        android:summary="@string/routines_summary">
-
-        <intent
-            android:targetPackage="com.android.settings"
-            android:targetClass="com.android.settings.routines.RoutinesActivity" />
-    </Preference>
-
-    <!-- Three fingers swipe action -->
-    <ListPreference
-        android:key="three_fingers_swipe"
-        android:icon="@drawable/ic_three_finger_gesture"
-        android:dialogTitle="@string/three_fingers_swipe_title"
-        android:title="@string/three_fingers_swipe_title"
-        android:entries="@array/hardware_keys_action_entries"
-        android:entryValues="@array/hardware_keys_action_values"
-        android:persistent="false" />
-
-    <!-- Sensor block per package -->
-    <Preference
-        android:key="sensor_block_settings"
-        android:icon="@drawable/ic_remote"
-        android:title="@string/sensor_block_title"
-        android:summary="@string/sensor_block_summary"
-        android:fragment="com.crdroid.settings.fragments.misc.SensorBlock"/>
-
-    <!-- Pocket Judge -->
-    <com.crdroid.settings.preferences.SystemSettingSwitchPreference
-        android:key="pocket_judge"
-        android:icon="@drawable/ic_pocket"
-        android:title="@string/pocket_judge_title"
-        android:summary="@string/pocket_judge_summary"
-        android:defaultValue="false" />
+    </PreferenceCategory>
 
 </PreferenceScreen>

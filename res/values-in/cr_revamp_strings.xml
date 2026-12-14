@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 OneirAeon
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<resources>
+    <!-- Home Hub -->
+    <string name="cr_revamp_brand_title">crDroid</string>
+    <string name="cr_revamp_all_categories">Semua kategori</string>
+    <string name="cr_revamp_search_hint">Cari setelan crDroid</string>
+    <string name="cr_revamp_search_empty">Tidak ada setelan yang cocok</string>
+    <string name="cr_revamp_more_options">Opsi lainnya</string>
+    <string name="cr_revamp_reset_category_title">Atur ulang kategori ini?</string>
+    <string name="cr_revamp_reset_category_message">Semua penyesuaian di bagian ini akan dikembalikan ke nilai bawaan.</string>
+
+    <!-- Hero Carousel -->
+    <string name="cr_revamp_hero_look_title">Tampilan &amp; Gaya</string>
+    <string name="cr_revamp_hero_look_subtitle">Tema, Monet &amp; ikon</string>
+    <string name="cr_revamp_hero_integrity_title">Integritas &amp; Spoofing</string>
+    <string name="cr_revamp_hero_integrity_subtitle">PIF, TrickyStore &amp; sembunyikan</string>
+    <string name="cr_revamp_hero_routines_title">Rutinitas &amp; Sidebar</string>
+    <string name="cr_revamp_hero_routines_subtitle">Otomatisasi &amp; freeform</string>
+
+    <!-- Integrity & Spoofing Hub -->
+    <string name="cr_revamp_integrity_title">Integritas &amp; Spoofing</string>
+    <string name="cr_revamp_integrity_status_active">Atestasi Perangkat Aktif</string>
+    <string name="cr_revamp_integrity_status_idle">Atestasi Siaga</string>
+    <string name="cr_revamp_integrity_chip_pif_on">PIF: Aktif</string>
+    <string name="cr_revamp_integrity_chip_pif_off">PIF: Mati</string>
+    <string name="cr_revamp_integrity_chip_ts_count">TS: %1$d target</string>
+    <string name="cr_revamp_integrity_chip_ts_off">TS: Mati</string>
+    <string name="cr_revamp_integrity_chip_gp_on">GameProps: Aktif</string>
+    <string name="cr_revamp_integrity_chip_gp_off">GameProps: Mati</string>
+    <string name="cr_revamp_integrity_cat_attestation">Atestasi &amp; Spoofing</string>
+    <string name="cr_revamp_integrity_cat_app_spoof">Spoofing Aplikasi</string>
+    <string name="cr_revamp_integrity_cat_privacy">Privasi &amp; Penyembunyian</string>
+    <string name="cr_revamp_integrity_footer">Perubahan berlaku setelah memulai ulang aplikasi target.</string>
+    <string name="cr_revamp_integrity_pif_auto_on">Aktif • Pembaruan otomatis aktif</string>
+    <string name="cr_revamp_integrity_pif_auto_off">Aktif • Profil manual</string>
+    <string name="cr_revamp_integrity_pif_disabled">Nonaktif</string>
+    <string name="cr_revamp_integrity_ts_summary">Keybox dimuat • %1$d target</string>
+    <string name="cr_revamp_integrity_ts_nokeybox">Tanpa keybox • %1$d target</string>
+    <string name="cr_revamp_integrity_ts_disabled">Nonaktif</string>
+    <string name="cr_revamp_integrity_gp_active">Aktif • %1$d game dikonfigurasi</string>
+    <string name="cr_revamp_integrity_gp_disabled">Buka FPS lebih tinggi &amp; spoof per aplikasi</string>
+    <string name="cr_revamp_integrity_apps_selected">%1$d aplikasi dipilih</string>
+    <string name="cr_revamp_integrity_apps_none">Belum ada aplikasi dipilih</string>
+    <string name="cr_revamp_integrity_apps_hidden">Aktif • %1$d aplikasi disembunyikan</string>
+
+    <!-- Status Bar Revamp -->
+    <string name="cr_revamp_live_preview">Pratinjau langsung</string>
+    <string name="cr_revamp_cat_customize">Kustomisasi</string>
+    <string name="cr_revamp_cat_quick_toggles">Sakelar cepat</string>
+    <string name="cr_revamp_sb_battery_title">Gaya Baterai</string>
+    <string name="cr_revamp_sb_icons_title">Ikon &amp; Logo</string>
+    <string name="cr_revamp_sb_icons_summary">Ikon sistem, indikator privasi, logo &amp; padding</string>
+    <string name="cr_revamp_sb_clock_title">Jam &amp; Tanggal</string>
+    <string name="cr_revamp_sb_clock_seconds_on">Tampilkan detik</string>
+    <string name="cr_revamp_sb_clock_24h">24 jam</string>
+    <string name="cr_revamp_sb_clock_12h">12 jam</string>
+    <string name="cr_revamp_sb_traffic_active">Aktif</string>
+    <string name="cr_revamp_sb_traffic_hidden">Tersembunyi</string>
+
+    <!-- Misc Categories -->
+    <string name="cr_revamp_misc_cat_multitasking">Multitasking &amp; Otomatisasi</string>
+    <string name="cr_revamp_misc_cat_system">Penyesuaian Sistem</string>
+    <string name="cr_revamp_misc_cat_sensors">Gestur &amp; Sensor</string>
+
+    <!-- Look & Feel Categories -->
+    <string name="cr_revamp_ui_cat_theme">Tema &amp; Monet</string>
+    <string name="cr_revamp_ui_cat_icons">Ikon &amp; Font</string>
+    <string name="cr_revamp_ui_cat_display">Tampilan &amp; Animasi</string>
+</resources>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 OneirAeon
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res/com.android.settings"
+    android:title="@string/cr_revamp_integrity_title">
+
+    <com.android.settings.spa.preference.ComposePreference
+        android:key="integrity_status_banner" />
+
+    <PreferenceCategory
+        android:title="@string/cr_revamp_integrity_cat_attestation">
+
+        <Preference
+            android:key="oa_pif_settings"
+            android:icon="@drawable/ic_revamp_shield_check"
+            android:title="@string/oa_pif_title"
+            android:summary="@string/oa_pif_summary"
+            android:fragment="com.crdroid.settings.fragments.misc.PlayIntegritySettings" />
+
+        <Preference
+            android:key="oa_ts_settings"
+            android:icon="@drawable/ic_revamp_key"
+            android:title="@string/oa_ts_title"
+            android:summary="@string/oa_ts_summary"
+            android:fragment="com.crdroid.settings.fragments.misc.TrickyStoreSettings" />
+
+        <Preference
+            android:key="oa_gp_settings"
+            android:icon="@drawable/ic_gaming"
+            android:title="@string/oa_gp_title"
+            android:summary="@string/oa_gp_summary"
+            android:fragment="com.crdroid.settings.fragments.misc.GamePropsSettings" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/cr_revamp_integrity_cat_app_spoof">
+
+        <com.crdroid.settings.preferences.SystemPropertySwitchPreference
+            android:key="persist.sys.pixelprops.games"
+            android:icon="@drawable/ic_gaming"
+            android:title="@string/use_games_spoof_title"
+            android:summary="@string/use_games_spoof_summary" />
+
+        <com.crdroid.settings.preferences.SystemPropertySwitchPreference
+            android:key="persist.sys.pixelprops.gphotos"
+            android:icon="@drawable/ic_backup"
+            android:title="@string/use_photos_spoof_title"
+            android:summary="@string/use_photos_spoof_summary"
+            android:defaultValue="true" />
+
+        <com.crdroid.settings.preferences.SystemPropertySwitchPreference
+            android:key="persist.sys.pixelprops.netflix"
+            android:icon="@drawable/ic_netflix"
+            android:title="@string/netflix_spoof_title"
+            android:summary="@string/netflix_spoof_summary"
+            android:defaultValue="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/cr_revamp_integrity_cat_privacy">
+
+        <Preference
+            android:key="hide_developer_status"
+            android:icon="@drawable/ic_revamp_code"
+            android:title="@string/hide_developer_status_title"
+            android:summary="@string/hide_developer_status_summary"
+            android:fragment="com.android.settings.security.HideDeveloperStatusSettings" />
+
+        <Preference
+            android:key="hide_applist"
+            android:icon="@drawable/ic_revamp_eye_off"
+            android:title="@string/hide_applist_title"
+            android:summary="@string/hide_applist_summary"
+            android:fragment="com.android.settings.security.HideAppListSettings" />
+
+    </PreferenceCategory>
+
+    <com.android.settingslib.widget.FooterPreference
+        android:key="integrity_footer"
+        android:title="@string/cr_revamp_integrity_footer"
+        android:selectable="false" />
+
+</PreferenceScreen>

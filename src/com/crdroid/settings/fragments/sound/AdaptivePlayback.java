@@ -28,12 +28,12 @@ import androidx.preference.Preference.OnPreferenceChangeListener;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
-import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 import com.android.settingslib.widget.MainSwitchPreference;
 
 import com.crdroid.settings.preferences.colorpicker.ColorPickerPreference;
 
-public class AdaptivePlayback extends SettingsPreferenceFragment implements
+public class AdaptivePlayback extends ExpressivePreferenceFragment implements
         Preference.OnPreferenceChangeListener, OnCheckedChangeListener {
 
     private static final String TAG = AdaptivePlayback.class.getSimpleName();

@@ -27,11 +27,11 @@ import androidx.preference.Preference.OnPreferenceChangeListener;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
-import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 
 import com.crdroid.settings.preferences.CustomSeekBarPreference;
 
-public class VolumeSteps extends SettingsPreferenceFragment implements
+public class VolumeSteps extends ExpressivePreferenceFragment implements
         OnPreferenceChangeListener {
 
     private static final String TAG = "VolumeSteps";

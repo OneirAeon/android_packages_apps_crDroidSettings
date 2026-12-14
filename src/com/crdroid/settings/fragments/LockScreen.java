@@ -38,7 +38,7 @@ import com.android.internal.util.crdroid.OmniJawsClient;
 import com.android.internal.util.crdroid.Utils;
 
 import com.android.settings.R;
-import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
 
@@ -50,7 +50,7 @@ import java.util.List;
 import lineageos.providers.LineageSettings;
 
 @SearchIndexable
-public class LockScreen extends SettingsPreferenceFragment
+public class LockScreen extends ExpressivePreferenceFragment
             implements Preference.OnPreferenceChangeListener  {
 
     public static final String TAG = "LockScreen";
@@ -172,6 +172,16 @@ public class LockScreen extends SettingsPreferenceFragment
     public void onResume() {
         super.onResume();
         updateWeatherSettings();
+    }
+
+    @Override
+    protected boolean supportsCategoryReset() {
+        return true;
+    }
+
+    @Override
+    protected void onResetCategory(Context context) {
+        reset(context);
     }
 
     @Override
