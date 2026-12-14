@@ -138,10 +138,13 @@ public class TrickyStoreSettings extends AttestationSettings {
         findPreference("ts_rkp_info").setSummary(duckSummary);
         PreferenceCategory category = findPreference("ts_target_list");
         category.removeAll();
-        targets().forEach((pkg, mode) -> {
+        Map<String, String> targetMap = targets();
+        category.setVisible(!targetMap.isEmpty());
+        targetMap.forEach((pkg, mode) -> {
             Preference item = new Preference(getPrefContext());
             item.setKey("ts_target:" + pkg);
             item.setPersistent(false);
+            item.setIcon(R.drawable.ic_apps);
             item.setTitle(pkg);
             String[] values = getResources().getStringArray(R.array.oa_ts_mode_values);
             int index = java.util.Arrays.asList(values).indexOf(mode);

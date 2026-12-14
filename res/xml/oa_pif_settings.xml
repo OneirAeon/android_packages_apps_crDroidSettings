@@ -1,21 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:settings="http://schemas.android.com/apk/res/com.android.settings"
     android:title="@string/oa_pif_title">
-    <Preference android:key="pif_notice" android:title="@string/oa_pif_notice" android:selectable="false" />
-    <SwitchPreferenceCompat android:key="pif_enabled" android:title="@string/oa_attestation_enabled" android:persistent="false" />
-    <SwitchPreferenceCompat android:key="pif_auto_refresh" android:title="@string/oa_pif_auto_refresh_title" android:summary="@string/oa_pif_auto_refresh_summary" android:persistent="false" />
-    <Preference android:key="pif_profile" android:title="@string/oa_pif_profile" android:selectable="false" />
-    <Preference android:key="pif_import" android:title="@string/oa_pif_import" />
-    <Preference android:key="pif_edit" android:title="@string/oa_pif_edit" />
-    <Preference android:key="pif_delete" android:title="@string/oa_pif_delete" />
-    <PreferenceCategory android:title="@string/oa_pif_advanced">
-        <SwitchPreferenceCompat android:key="spoofBuild" android:title="@string/oa_pif_build" android:persistent="false" />
-        <SwitchPreferenceCompat android:key="spoofProps" android:title="@string/oa_pif_props" android:persistent="false" />
-        <SwitchPreferenceCompat android:key="spoofProvider" android:title="@string/oa_pif_provider" android:persistent="false" />
-        <SwitchPreferenceCompat android:key="spoofSignature" android:title="@string/oa_pif_signature" android:persistent="false" />
-        <SwitchPreferenceCompat android:key="spoofVendingBuild" android:title="@string/oa_pif_vending_build" android:persistent="false" />
-        <SwitchPreferenceCompat android:key="spoofVendingSdk" android:title="@string/oa_pif_vending_sdk" android:persistent="false" />
-        <Preference android:key="pif_reset" android:title="@string/oa_pif_reset" />
+
+    <SwitchPreferenceCompat
+        android:key="pif_enabled"
+        android:icon="@drawable/ic_privacy_shield_24dp"
+        android:title="@string/oa_attestation_enabled"
+        android:persistent="false" />
+
+    <SwitchPreferenceCompat
+        android:key="pif_auto_refresh"
+        android:icon="@drawable/ic_sync"
+        android:title="@string/oa_pif_auto_refresh_title"
+        android:summary="@string/oa_pif_auto_refresh_summary"
+        android:persistent="false" />
+
+    <PreferenceCategory android:title="@string/oa_pif_profile">
+        <Preference
+            android:key="pif_profile"
+            android:icon="@drawable/ic_info_outline_24dp"
+            android:title="@string/oa_pif_profile"
+            android:selectable="false" />
+        <Preference
+            android:key="pif_import"
+            android:icon="@drawable/ic_download_for_offline"
+            android:title="@string/oa_pif_import" />
+        <Preference
+            android:key="pif_edit"
+            android:icon="@drawable/ic_edit_24dp"
+            android:title="@string/oa_pif_edit" />
+        <Preference
+            android:key="pif_delete"
+            android:icon="@drawable/ic_delete"
+            android:title="@string/oa_pif_delete" />
     </PreferenceCategory>
-    <Preference android:key="pif_wipe" android:title="@string/oa_pif_wipe" />
+
+    <PreferenceCategory android:title="@string/oa_pif_advanced">
+        <SwitchPreferenceCompat
+            android:key="spoofBuild"
+            android:title="@string/oa_pif_build"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:key="spoofProps"
+            android:title="@string/oa_pif_props"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:key="spoofProvider"
+            android:title="@string/oa_pif_provider"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:key="spoofSignature"
+            android:title="@string/oa_pif_signature"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:key="spoofVendingBuild"
+            android:title="@string/oa_pif_vending_build"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:key="spoofVendingSdk"
+            android:title="@string/oa_pif_vending_sdk"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <Preference
+        android:key="pif_reset"
+        android:icon="@drawable/ic_restore"
+        android:title="@string/oa_pif_reset" />
+
+    <Preference
+        android:key="pif_wipe"
+        android:icon="@drawable/ic_clear"
+        android:title="@string/oa_pif_wipe" />
+
+    <com.android.settingslib.widget.FooterPreference
+        android:key="pif_notice"
+        android:title="@string/oa_pif_notice"
+        android:selectable="false"
+        settings:searchable="false" />
 </PreferenceScreen>

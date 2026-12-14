@@ -1,10 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res/com.android.settings"
     android:title="@string/oa_gp_title">
-    <Preference android:key="gp_notice" android:title="@string/oa_gp_notice" android:selectable="false" />
-    <SwitchPreferenceCompat android:key="gameprops_enabled" android:title="@string/oa_attestation_enabled" android:persistent="false" />
-    <Preference android:key="gp_config_info" android:title="@string/oa_gp_config" android:selectable="false" />
-    <Preference android:key="gp_import" android:title="@string/oa_gp_import" />
-    <Preference android:key="gp_edit" android:title="@string/oa_gp_edit" />
-    <Preference android:key="gp_delete" android:title="@string/oa_gp_delete" />
+
+    <SwitchPreferenceCompat
+        android:key="gameprops_enabled"
+        android:icon="@drawable/ic_videogame_vd_theme_24"
+        android:title="@string/oa_attestation_enabled"
+        android:persistent="false" />
+
+    <PreferenceCategory android:title="@string/oa_gp_config">
+        <Preference
+            android:key="gp_config_info"
+            android:icon="@drawable/ic_info_outline_24dp"
+            android:title="@string/oa_gp_config"
+            android:selectable="false" />
+        <Preference
+            android:key="gp_import"
+            android:icon="@drawable/ic_download_for_offline"
+            android:title="@string/oa_gp_import" />
+        <Preference
+            android:key="gp_edit"
+            android:icon="@drawable/ic_edit_24dp"
+            android:title="@string/oa_gp_edit" />
+        <Preference
+            android:key="gp_delete"
+            android:icon="@drawable/ic_delete"
+            android:title="@string/oa_gp_delete" />
+    </PreferenceCategory>
+
+    <com.android.settingslib.widget.FooterPreference
+        android:key="gp_notice"
+        android:title="@string/oa_gp_notice"
+        android:selectable="false"
+        settings:searchable="false" />
 </PreferenceScreen>

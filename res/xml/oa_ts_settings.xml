@@ -1,23 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res/com.android.settings"
     android:title="@string/oa_ts_title">
-    <Preference android:key="ts_notice" android:title="@string/oa_ts_notice" android:selectable="false" />
-    <SwitchPreferenceCompat android:key="ts_enabled" android:title="@string/oa_attestation_enabled" android:persistent="false" />
-    <Preference android:key="ts_keybox_info" android:title="@string/oa_ts_keybox" android:selectable="false" />
-    <Preference android:key="ts_import" android:title="@string/oa_ts_import" />
-    <Preference android:key="ts_delete" android:title="@string/oa_ts_delete" />
-    <Preference android:key="ts_patch" android:title="@string/oa_ts_patch" android:summary="@string/oa_ts_patch_summary" />
+
+    <SwitchPreferenceCompat
+        android:key="ts_enabled"
+        android:icon="@drawable/ic_privacy_shield_24dp"
+        android:title="@string/oa_attestation_enabled"
+        android:persistent="false" />
+
+    <PreferenceCategory android:title="@string/oa_ts_keybox">
+        <Preference
+            android:key="ts_keybox_info"
+            android:icon="@drawable/ic_vpn_key"
+            android:title="@string/oa_ts_keybox"
+            android:selectable="false" />
+        <Preference
+            android:key="ts_import"
+            android:icon="@drawable/ic_download_for_offline"
+            android:title="@string/oa_ts_import" />
+        <Preference
+            android:key="ts_delete"
+            android:icon="@drawable/ic_delete"
+            android:title="@string/oa_ts_delete" />
+        <Preference
+            android:key="ts_patch"
+            android:icon="@drawable/ic_edit_24dp"
+            android:title="@string/oa_ts_patch"
+            android:summary="@string/oa_ts_patch_summary" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/oa_ts_rkp_title">
-        <SwitchPreferenceCompat android:key="ts_rkp_enabled" android:title="@string/oa_ts_rkp_enable" android:persistent="false" />
-        <Preference android:key="ts_rkp_info" android:title="@string/oa_ts_rkp_keybox" android:selectable="false" />
-        <Preference android:key="ts_rkp_request" android:title="@string/oa_ts_rkp_request" />
+        <SwitchPreferenceCompat
+            android:key="ts_rkp_enabled"
+            android:icon="@drawable/ic_sync"
+            android:title="@string/oa_ts_rkp_enable"
+            android:persistent="false" />
+        <Preference
+            android:key="ts_rkp_info"
+            android:icon="@drawable/ic_info_outline_24dp"
+            android:title="@string/oa_ts_rkp_keybox"
+            android:selectable="false" />
+        <Preference
+            android:key="ts_rkp_request"
+            android:icon="@drawable/ic_restore"
+            android:title="@string/oa_ts_rkp_request" />
     </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/oa_ts_targets">
-        <Preference android:key="ts_format" android:title="@string/oa_ts_targets_format" android:selectable="false" />
-        <Preference android:key="ts_add" android:title="@string/oa_ts_add" />
-        <Preference android:key="ts_targets_edit" android:title="@string/oa_ts_targets_edit" />
-        <Preference android:key="ts_targets_import" android:title="@string/oa_ts_targets_import" />
-        <Preference android:key="ts_targets_export" android:title="@string/oa_ts_targets_export" />
+        <Preference
+            android:key="ts_add"
+            android:icon="@drawable/ic_add_24dp"
+            android:title="@string/oa_ts_add" />
+        <Preference
+            android:key="ts_targets_edit"
+            android:icon="@drawable/ic_edit_24dp"
+            android:title="@string/oa_ts_targets_edit" />
+        <Preference
+            android:key="ts_targets_import"
+            android:icon="@drawable/ic_download_for_offline"
+            android:title="@string/oa_ts_targets_import" />
+        <Preference
+            android:key="ts_targets_export"
+            android:icon="@drawable/ic_upload"
+            android:title="@string/oa_ts_targets_export" />
+        <Preference
+            android:key="ts_format"
+            android:icon="@drawable/ic_info_outline_24dp"
+            android:summary="@string/oa_ts_targets_format"
+            android:selectable="false" />
     </PreferenceCategory>
-    <PreferenceCategory android:key="ts_target_list" android:title="@string/oa_ts_targets" />
+
+    <PreferenceCategory
+        android:key="ts_target_list"
+        android:title="@string/oa_ts_targets" />
+
+    <com.android.settingslib.widget.FooterPreference
+        android:key="ts_notice"
+        android:title="@string/oa_ts_notice"
+        android:selectable="false"
+        settings:searchable="false" />
 </PreferenceScreen>
