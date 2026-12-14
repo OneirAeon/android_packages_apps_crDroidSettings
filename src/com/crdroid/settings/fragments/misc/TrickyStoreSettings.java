@@ -18,6 +18,35 @@ import java.util.List;
 import java.util.Map;
 
 public class TrickyStoreSettings extends AttestationSettings {
+    private static final String[] DEFAULT_TARGETS = {
+            // GMS and friends, AUTO mode
+            "com.android.vending",
+            "com.google.android.gsf",
+            "com.google.android.gms",
+            "com.google.android.contactkeys",
+            "com.google.android.ims",
+            "com.google.android.safetycore",
+            "com.google.android.apps.walletnfcrel",
+            "com.google.android.apps.nbu.paisa.user",
+            // Cert generation
+            "com.revolut.revolut!",
+            // Key attestation checkers, leaf hack
+            "io.github.qwq233.keyattestation?",
+            "io.github.vvb2060.keyattestation?",
+            "io.github.vvb2060.mahoshojo?",
+            "icu.nullptr.nativetest?",
+            "com.reveny.nativecheck?",
+            "com.zhenxi.hunter?",
+            "com.android.nativetest?",
+            "io.liankong.riskdetector?",
+            "luna.safe.luna?",
+            "com.eltavine.duckdetector?",
+            "com.rem01gaming.disclosure?",
+            "wu.keyChain.test?",
+            "com.kikyps.crackme?",
+            "com.chunqiunativecheck?"
+    };
+
     @Override protected int xmlResource() { return R.xml.oa_ts_settings; }
     @Override protected String enableKey() { return "ts_enabled"; }
 
@@ -33,6 +62,8 @@ public class TrickyStoreSettings extends AttestationSettings {
         action("ts_targets_export", this::exportTargets);
         action("ts_targets_edit", () -> edit("ts_targets", R.string.oa_ts_targets_edit,
                 mConfig.getString("ts_targets", ""), true));
+        action("ts_targets_defaults", () -> confirm(R.string.oa_ts_targets_defaults,
+                R.string.oa_ts_targets_defaults_confirm, this::loadDefaultTargets));
         action("ts_add", this::chooseApplication);
         action("ts_rkp_request", () -> confirm(R.string.oa_ts_rkp_title,
                 R.string.oa_ts_rkp_confirm, () -> work(() -> {
@@ -54,6 +85,21 @@ public class TrickyStoreSettings extends AttestationSettings {
                     mode ? String.valueOf(suffix) : "auto");
         }
         return targets;
+    }
+
+    private void loadDefaultTargets() {
+        Map<String, String> targets = targets();
+        for (String entry : DEFAULT_TARGETS) {
+            char suffix = entry.charAt(entry.length() - 1);
+            boolean hasMode = suffix == '?' || suffix == '!' || suffix == '-';
+            String pkg = hasMode ? entry.substring(0, entry.length() - 1) : entry;
+            String mode = hasMode ? String.valueOf(suffix) : "auto";
+            targets.putIfAbsent(pkg, mode);
+        }
+        StringBuilder text = new StringBuilder();
+        targets.forEach((name, value) -> text.append(name)
+                .append(value.equals("auto") ? "" : value).append('\n'));
+        save("ts_targets", text.toString());
     }
 
     private void setTarget(String pkg, String mode) {

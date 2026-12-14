@@ -49,6 +49,11 @@
 
     <PreferenceCategory android:title="@string/oa_ts_targets">
         <Preference
+            android:key="ts_targets_defaults"
+            android:icon="@drawable/ic_restore"
+            android:title="@string/oa_ts_targets_defaults"
+            android:summary="@string/oa_ts_targets_defaults_summary" />
+        <Preference
             android:key="ts_add"
             android:icon="@drawable/ic_add_24dp"
             android:title="@string/oa_ts_add" />

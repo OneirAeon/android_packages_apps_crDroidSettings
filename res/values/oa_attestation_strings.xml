@@ -37,6 +37,9 @@
     <string name="oa_ts_patch_summary">YYYY-MM-DD, or empty to keep the existing value</string>
     <string name="oa_ts_targets">Target applications</string>
     <string name="oa_ts_add">Add application</string>
+    <string name="oa_ts_targets_defaults">Load default targets</string>
+    <string name="oa_ts_targets_defaults_summary">Add recommended GMS, Play Store, Wallet and attestation checker targets</string>
+    <string name="oa_ts_targets_defaults_confirm">Add the recommended default TrickyStore targets (GMS, Play Store, GSF, Wallet and attestation checkers) to your target list? Existing custom entries will be kept and affected apps will restart.</string>
     <string name="oa_ts_targets_edit">Edit target list</string>
     <string name="oa_ts_targets_format">One package per line: no suffix = Auto, ? = Leaf hack, ! = Generate, - = Skip. Auto may select software generation; Generate imports a software-created private key. Existing keys are not retroactively changed.</string>
     <string name="oa_ts_targets_import">Import target list</string>

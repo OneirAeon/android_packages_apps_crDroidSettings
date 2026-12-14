@@ -37,6 +37,9 @@
     <string name="oa_ts_patch_summary">YYYY-MM-DD, atau kosong untuk mempertahankan nilai yang ada</string>
     <string name="oa_ts_targets">Aplikasi target</string>
     <string name="oa_ts_add">Tambah aplikasi</string>
+    <string name="oa_ts_targets_defaults">Muat target bawaan</string>
+    <string name="oa_ts_targets_defaults_summary">Tambahkan target GMS, Play Store, Wallet, dan pemeriksa attestation yang disarankan</string>
+    <string name="oa_ts_targets_defaults_confirm">Tambahkan daftar target bawaan TrickyStore (GMS, Play Store, GSF, Wallet, dan pemeriksa attestation) ke daftar target Anda? Entri kustom yang sudah ada tetap dipertahankan dan aplikasi terkait akan dimulai ulang.</string>
     <string name="oa_ts_targets_edit">Edit daftar target</string>
     <string name="oa_ts_targets_format">Satu paket per baris: tanpa akhiran = Otomatis, ? = Leaf hack, ! = Buat, - = Lewati. Otomatis dapat memilih pembuatan software; Buat mengimpor kunci privat buatan software. Kunci yang sudah ada tidak diubah secara retroaktif.</string>
     <string name="oa_ts_targets_import">Impor daftar target</string>
