@@ -28,6 +28,8 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.android.internal.logging.nano.MetricsProto;
 import com.android.settings.R;
@@ -78,9 +80,42 @@ public class crDroidSettingsLayout extends SettingsPreferenceFragment {
             if (mHostAppBar != null) {
                 mHostAppBar.setVisibility(View.GONE);
             }
+            int pageBg = ExpressivePalette.pageBackground(activity);
+            view.setBackgroundColor(pageBg);
             if (activity.getWindow() != null) {
-                activity.getWindow().setStatusBarColor(ExpressivePalette.pageBackground(activity));
+                activity.getWindow().setStatusBarColor(pageBg);
+                activity.getWindow().setNavigationBarColor(pageBg);
             }
+        }
+
+        // When the host CollapsingToolbar is hidden, content_frame starts at y=0 behind
+        // the status bar. Measure exact screen overlap so we pad only what is needed
+        // (zero clipping in SubSettings, zero double-padding in fitsSystemWindows layouts).
+        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
+            applyStatusBarInset(v, insets);
+            return insets;
+        });
+        view.addOnLayoutChangeListener((v, left, top, right, bottom,
+                oldLeft, oldTop, oldRight, oldBottom) ->
+                applyStatusBarInset(v, ViewCompat.getRootWindowInsets(v)));
+        view.post(() -> applyStatusBarInset(view, ViewCompat.getRootWindowInsets(view)));
+    }
+
+    private void applyStatusBarInset(@NonNull View v, @Nullable WindowInsetsCompat insets) {
+        int statusBarTop = insets != null
+                ? insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+                : 0;
+        if (statusBarTop == 0) {
+            int resId = v.getResources().getIdentifier("status_bar_height", "dimen", "android");
+            if (resId > 0) {
+                statusBarTop = v.getResources().getDimensionPixelSize(resId);
+            }
+        }
+        int[] loc = new int[2];
+        v.getLocationOnScreen(loc);
+        int neededTop = Math.max(0, statusBarTop - loc[1]);
+        if (v.getPaddingTop() != neededTop) {
+            v.setPadding(v.getPaddingLeft(), neededTop, v.getPaddingRight(), v.getPaddingBottom());
         }
     }
 
