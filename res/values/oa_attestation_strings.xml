@@ -73,7 +73,13 @@
     <string name="oa_tap_view_json">Tap to view active JSON</string>
     <string name="oa_pif_active_json">Active PIF JSON</string>
     <string name="oa_pif_fetch">Fetch Pixel fingerprint</string>
-    <string name="oa_pif_fetch_summary">Download the latest Pixel profile from Google servers</string>
+    <string name="oa_pif_fetch_summary">Pick a channel and Pixel device to download a profile</string>
+    <string name="oa_pif_select_channel">Select PIF channel</string>
+    <string name="oa_pif_select_device">Select Pixel device</string>
+    <string name="oa_pif_channel_beta">Beta (Google)</string>
+    <string name="oa_pif_channel_canary">Canary (Google)</string>
+    <string name="oa_pif_channel_daifuku">Daifuku Beta (GitHub)</string>
+    <string name="oa_pif_device_auto">Auto (Recommended)</string>
     <string name="oa_gp_active_json">Active game props JSON</string>
     <string name="oa_gp_config_count">%1$d app(s) configured</string>
     <string name="oa_gp_load_presets">Load built-in presets</string>

@@ -273,45 +273,60 @@ object PifAutoRefresh {
      */
     @Synchronized
     fun fetchNow(context: Context): String {
-        val ctx = context.applicationContext
-        val channels = listOf(PifChannel.LATEST_RELEASE, PifChannel.CANARY)
+        val channels = listOf(PifChannel.LATEST_RELEASE, PifChannel.CANARY, PifChannel.DAIFUKU_BETA)
         var lastError = "No Pixel fingerprint available"
         for (channel in channels) {
-            val list = runCatching { PifFetcher.fetchDevices(channel) }
-                .onFailure { lastError = it.message ?: "Network error" }
-                .getOrNull() ?: continue
-            if (list.devices.isEmpty()) continue
-            val suggested = PifFetcher.suggestedDevices(list.devices, PifFetcher.currentInitialSdk())
-            val device = list.devices.firstOrNull { it.device in suggested }
-                ?: list.devices.first()
-            val result = runCatching {
-                PifFetcher.buildConfig(device, channel, list.apiKey)
-            }.onFailure { lastError = it.message ?: "Build config failed" }.getOrNull()
-            if (result is PifFetchResult.Success) {
-                val fingerprint = result.pifData.optString("FINGERPRINT")
-                if (!isValidFingerprint(fingerprint)) {
-                    lastError = "Invalid fingerprint returned"
-                    continue
-                }
-                val existingRaw = runCatching { readConfig(ctx) }.getOrNull().takeIf { !it.isNullOrBlank() }
-                val merged = mergeFetchedConfig(result.pifData, existingRaw)
-                ActivityManager.getService().setAttestationConfig(PIF_CONFIG, merged)
-                ActivityManager.getService().setAttestationConfig("pif_enabled", "1")
-                setSource(ctx, channel, device)
-                if (isUnlocked(ctx)) {
-                    val now = System.currentTimeMillis()
-                    prefs(ctx).edit()
-                        .putLong(PREF_LAST_CHECKED, now)
-                        .putLong(PREF_LAST_UPDATED, now)
-                        .apply()
-                }
-                Log.i(TAG, "Manually fetched $fingerprint (${result.model}) from $channel")
-                return result.model
-            } else if (result is PifFetchResult.Error) {
-                lastError = result.message
+            try {
+                return fetchDevice(context, channel, null)
+            } catch (e: Exception) {
+                lastError = e.message ?: "Fetch failed"
             }
         }
         throw IllegalStateException(lastError)
+    }
+
+    /**
+     * Manual on-demand fetch for a specific [channel] and optional Pixel [deviceCode]
+     * (null = auto-pick recommended Pixel for this device's launch SDK).
+     */
+    @Synchronized
+    fun fetchDevice(context: Context, channel: PifChannel, deviceCode: String?): String {
+        val ctx = context.applicationContext
+        val list = PifFetcher.fetchDevices(channel)
+        if (list.devices.isEmpty()) {
+            throw IllegalStateException("No Pixel devices available on $channel")
+        }
+        val device = if (deviceCode.isNullOrBlank()) {
+            val suggested = PifFetcher.suggestedDevices(list.devices, PifFetcher.currentInitialSdk())
+            list.devices.firstOrNull { it.device in suggested } ?: list.devices.first()
+        } else {
+            val modelName = PifFetcher.DEVICE_MODEL_MAP[deviceCode] ?: deviceCode
+            list.devices.firstOrNull { it.device.equals(deviceCode, ignoreCase = true) }
+                ?: throw IllegalStateException("$modelName ($deviceCode) is not available on $channel")
+        }
+        val result = PifFetcher.buildConfig(device, channel, list.apiKey)
+        if (result !is PifFetchResult.Success) {
+            val err = (result as? PifFetchResult.Error)?.message ?: "Failed to fetch profile"
+            throw IllegalStateException(err)
+        }
+        val fingerprint = result.pifData.optString("FINGERPRINT")
+        if (!isValidFingerprint(fingerprint)) {
+            throw IllegalStateException("Invalid fingerprint returned")
+        }
+        val existingRaw = runCatching { readConfig(ctx) }.getOrNull().takeIf { !it.isNullOrBlank() }
+        val merged = mergeFetchedConfig(result.pifData, existingRaw)
+        ActivityManager.getService().setAttestationConfig(PIF_CONFIG, merged)
+        ActivityManager.getService().setAttestationConfig("pif_enabled", "1")
+        setSource(ctx, channel, device)
+        if (isUnlocked(ctx)) {
+            val now = System.currentTimeMillis()
+            prefs(ctx).edit()
+                .putLong(PREF_LAST_CHECKED, now)
+                .putLong(PREF_LAST_UPDATED, now)
+                .apply()
+        }
+        Log.i(TAG, "Manually fetched $fingerprint (${result.model}) from $channel")
+        return result.model
     }
 
     private fun readConfig(ctx: Context): String =

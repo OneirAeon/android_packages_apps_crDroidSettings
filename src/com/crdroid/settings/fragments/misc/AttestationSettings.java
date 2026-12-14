@@ -262,25 +262,40 @@ public abstract class AttestationSettings extends SettingsPreferenceFragment {
     }
 
     protected void work(Operation operation, boolean notify, Runnable completed) {
-        work(operation, notify, completed, () -> {});
+        work(operation, notify, completed, () -> {}, false);
+    }
+
+    protected void workWithErrorDetail(Operation operation, boolean notify) {
+        work(operation, notify, () -> {}, () -> {}, true);
     }
 
     private void work(Operation operation, boolean notify, Runnable completed, Runnable rejected) {
+        work(operation, notify, completed, rejected, false);
+    }
+
+    private void work(Operation operation, boolean notify, Runnable completed, Runnable rejected,
+            boolean showErrorDetail) {
         if (mBusy || mDestroyed) return;
         mBusy = true;
         getPreferenceScreen().setEnabled(false);
         mWorker.execute(() -> {
             Bundle loaded = null;
             boolean failed = false;
+            String errorDetail = null;
             try {
                 operation.run();
                 loaded = ActivityManager.getService().getAttestationConfig();
             } catch (Exception e) {
-                // Never put imported XML, private keys or exception payloads in UI/logs.
+                // Never put imported XML, private keys or exception payloads in UI/logs
+                // unless explicitly opted in for non-secret operations like PIF fetch.
                 failed = true;
+                if (showErrorDetail) {
+                    errorDetail = e.getMessage();
+                }
             }
             final Bundle config = loaded;
             final boolean error = failed;
+            final String detail = errorDetail;
             mMain.post(() -> {
                 if (mDestroyed || !isAdded()) return;
                 mBusy = false;
@@ -294,7 +309,11 @@ public abstract class AttestationSettings extends SettingsPreferenceFragment {
                 }
                 if (error) {
                     rejected.run();
-                    showError();
+                    if (detail != null && !detail.trim().isEmpty()) {
+                        Toast.makeText(getActivity(), detail, Toast.LENGTH_LONG).show();
+                    } else {
+                        showError();
+                    }
                     // A rejected import must leave the existing configuration usable.
                     if (notify) refresh();
                 } else {

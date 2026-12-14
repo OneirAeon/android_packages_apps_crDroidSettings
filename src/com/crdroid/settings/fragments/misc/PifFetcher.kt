@@ -7,6 +7,7 @@ package com.crdroid.settings.fragments.misc
 
 import android.os.Build
 import android.util.Log
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URL
 import java.nio.charset.StandardCharsets
@@ -29,11 +30,17 @@ object PifFetcher {
     private const val FLASH_URL = "https://flash.android.com"
     private const val FLASH_API = "https://content-flashstation-pa.googleapis.com/v1/builds"
     private const val PIXEL_BULLETIN_URL = "https://source.android.com/docs/security/bulletin/pixel"
+    private const val GITHUB_API_HOST = "api.github.com"
+    private const val GITHUB_RAW_HOST = "raw.githubusercontent.com"
+    private const val DAIFUKU_REPO = "Vagelis1608/get_the_canary_miner"
+    private const val DAIFUKU_PATH = "betas/daifuku"
+    private const val DAIFUKU_CONTENTS_URL = "https://$GITHUB_API_HOST/repos/$DAIFUKU_REPO/contents/$DAIFUKU_PATH"
+    private const val DAIFUKU_RAW_BASE_URL = "https://$GITHUB_RAW_HOST/$DAIFUKU_REPO/main/$DAIFUKU_PATH"
 
     private val VERSIONS_REGEX =
         Regex("""(?:https://developer\.android\.com)?/about/versions/(\d+)""")
 
-    enum class PifChannel { LATEST_RELEASE, CANARY }
+    enum class PifChannel { LATEST_RELEASE, CANARY, DAIFUKU_BETA }
 
     data class PifDevice(
         val product: String,
@@ -120,12 +127,14 @@ object PifFetcher {
     fun fetchDevices(channel: PifChannel): DeviceList = when (channel) {
         PifChannel.LATEST_RELEASE -> DeviceList(fetchAvailableDevices(), null)
         PifChannel.CANARY -> fetchAvailableCanaryDevices().let { DeviceList(it.first, it.second) }
+        PifChannel.DAIFUKU_BETA -> DeviceList(fetchAvailableDaifukuDevices(), null)
     }
 
     fun buildConfig(device: PifDevice, channel: PifChannel, apiKey: String?): PifFetchResult =
         when (channel) {
             PifChannel.LATEST_RELEASE -> buildPifFromDevice(device)
             PifChannel.CANARY -> buildCanaryPifFromDevice(device, apiKey ?: "")
+            PifChannel.DAIFUKU_BETA -> buildDaifukuPifFromDevice(device)
         }
 
     // ---- Latest release (beta OTA) ---------------------------------------------------------
@@ -382,6 +391,194 @@ object PifFetcher {
             return PifFetchResult.Success(pifDevice.model, pifJson)
         } catch (e: Exception) {
             return PifFetchResult.Error("Failed: ${e.message}")
+        }
+    }
+
+    // ---- Daifuku Beta (GitHub: Vagelis1608/get_the_canary_miner) ---------------------------
+
+    private fun fetchUrlText(url: String, githubApi: Boolean = false): String {
+        val conn = URL(url).openConnection().apply {
+            connectTimeout = 15000
+            readTimeout = 15000
+            setRequestProperty("User-Agent", "crDroidSettings")
+            if (githubApi) {
+                setRequestProperty("Accept", "application/vnd.github+json")
+            }
+        }
+        return conn.getInputStream().use {
+            it.readBytes().toString(StandardCharsets.UTF_8)
+        }
+    }
+
+    private fun resolveDaifukuCodename(rawName: String): String {
+        val lower = rawName.lowercase()
+        val stripped = lower
+            .removePrefix("custom.pif.")
+            .removePrefix("pif.")
+            .removeSuffix(".prop")
+            .removeSuffix(".json")
+            .removeSuffix(".pif")
+            .removeSuffix("_beta")
+        if (stripped in DEVICE_MODEL_MAP) return stripped
+        for (codename in DEVICE_MODEL_MAP.keys) {
+            if (lower == codename || lower.startsWith("${codename}_") || lower.startsWith("${codename}.")
+                || lower.contains("_${codename}_") || lower.contains(".${codename}.")
+                || lower.endsWith("_$codename") || lower.endsWith(".$codename")) {
+                return codename
+            }
+        }
+        return stripped
+    }
+
+    private fun fetchAvailableDaifukuDevices(): List<PifDevice> {
+        try {
+            val json = fetchUrlText(DAIFUKU_CONTENTS_URL, githubApi = true)
+            val arr = JSONArray(json)
+            val devices = mutableListOf<PifDevice>()
+            val seen = mutableSetOf<String>()
+            for (i in 0 until arr.length()) {
+                val item = arr.optJSONObject(i) ?: continue
+                val type = item.optString("type")
+                val name = item.optString("name")
+                if (name.isEmpty()) continue
+                if (type == "file" && !name.endsWith(".prop", ignoreCase = true)
+                    && !name.endsWith(".json", ignoreCase = true)) {
+                    continue
+                }
+                val device = resolveDaifukuCodename(name)
+                if (device.isEmpty() || !seen.add(device)) continue
+                val sourceUrl = if (type == "file") item.optString("download_url") else item.optString("url")
+                val model = DEVICE_MODEL_MAP[device] ?: device
+                devices.add(PifDevice(product = "${device}_beta", device = device, model = model, otaUrl = sourceUrl))
+            }
+            if (devices.isNotEmpty()) return devices
+        } catch (e: Exception) {
+            Log.w(TAG, "Daifuku GitHub API listing failed, falling back to raw URLs: ${e.message}")
+        }
+        // Fallback when GitHub API is rate-limited: expose known Pixel devices via raw URL probing.
+        return DEVICE_MODEL_MAP.entries.map { (device, model) ->
+            PifDevice(product = "${device}_beta", device = device, model = model, otaUrl = "")
+        }
+    }
+
+    private fun resolveDaifukuRawText(pifDevice: PifDevice): String {
+        val url = pifDevice.otaUrl
+        if (url.isNotEmpty()) {
+            if (url.contains(GITHUB_API_HOST)) {
+                val arr = JSONArray(fetchUrlText(url, githubApi = true))
+                var bestDownloadUrl: String? = null
+                for (i in 0 until arr.length()) {
+                    val entry = arr.optJSONObject(i) ?: continue
+                    if (entry.optString("type") != "file") continue
+                    val fname = entry.optString("name")
+                    val dl = entry.optString("download_url")
+                    if (dl.isEmpty()) continue
+                    if (fname.endsWith(".prop", ignoreCase = true)) {
+                        bestDownloadUrl = dl
+                        break
+                    }
+                    if (fname.endsWith(".json", ignoreCase = true) && bestDownloadUrl == null) {
+                        bestDownloadUrl = dl
+                    }
+                }
+                if (!bestDownloadUrl.isNullOrEmpty()) {
+                    return fetchUrlText(bestDownloadUrl)
+                }
+            } else {
+                return fetchUrlText(url)
+            }
+        }
+        val d = pifDevice.device
+        val candidates = listOf(
+            "$DAIFUKU_RAW_BASE_URL/$d.pif.prop",
+            "$DAIFUKU_RAW_BASE_URL/$d.prop",
+            "$DAIFUKU_RAW_BASE_URL/${d}_beta.prop",
+            "$DAIFUKU_RAW_BASE_URL/custom.pif.$d.prop",
+            "$DAIFUKU_RAW_BASE_URL/$d/custom.pif.prop",
+            "$DAIFUKU_RAW_BASE_URL/$d/pif.prop",
+            "$DAIFUKU_RAW_BASE_URL/$d.json",
+            "$DAIFUKU_RAW_BASE_URL/$d/pif.json",
+        )
+        var lastError: Exception? = null
+        for (candidate in candidates) {
+            try {
+                return fetchUrlText(candidate)
+            } catch (e: Exception) {
+                lastError = e
+            }
+        }
+        throw lastError ?: IllegalStateException("No Daifuku profile found for $d")
+    }
+
+    private fun buildDaifukuPifFromDevice(pifDevice: PifDevice): PifFetchResult {
+        return try {
+            val raw = resolveDaifukuRawText(pifDevice).trim()
+            if (raw.isEmpty()) {
+                return PifFetchResult.Error("Empty Daifuku profile for ${pifDevice.model}")
+            }
+            if (raw.startsWith("{")) {
+                val json = JSONObject(raw)
+                val fingerprint = json.optString("FINGERPRINT")
+                if (fingerprint.isEmpty()) {
+                    return PifFetchResult.Error("Missing FINGERPRINT in Daifuku JSON")
+                }
+                val device = json.optString("DEVICE").ifEmpty { pifDevice.device }
+                val model = json.optString("MODEL").ifEmpty { pifDevice.model }
+                if (!json.has("DEVICE")) json.put("DEVICE", device)
+                if (!json.has("MODEL")) json.put("MODEL", model)
+                if (!json.has("DEVICE_INITIAL_SDK_INT")) {
+                    json.put("DEVICE_INITIAL_SDK_INT", initialSdkIntFor(device))
+                }
+                return PifFetchResult.Success(model, json)
+            }
+
+            val props = mutableMapOf<String, String>()
+            for (line in raw.lineSequence()) {
+                val trimmed = line.trim()
+                if (trimmed.isEmpty() || trimmed.startsWith("#")) continue
+                val eq = trimmed.indexOf('=')
+                if (eq <= 0) continue
+                val key = trimmed.substring(0, eq).trim()
+                val value = trimmed.substring(eq + 1).trim()
+                if (key.isNotEmpty() && value.isNotEmpty()) {
+                    props[key] = value
+                }
+            }
+
+            val fingerprint = props["FINGERPRINT"] ?: props["ro.build.fingerprint"]
+                ?: return PifFetchResult.Error("Missing FINGERPRINT in Daifuku prop")
+            val fpParts = fingerprint.split("/")
+            val brand = props["BRAND"] ?: fpParts.getOrNull(0) ?: "google"
+            val product = props["PRODUCT"] ?: props["ro.product.name"] ?: fpParts.getOrNull(1) ?: pifDevice.product
+            val device = props["DEVICE"] ?: props["ro.product.device"]
+                ?: fpParts.getOrNull(2)?.substringBefore(":") ?: pifDevice.device
+            val release = props["RELEASE"] ?: fpParts.getOrNull(2)?.substringAfter(":", "") ?: ""
+            val buildId = props["ID"] ?: props["ro.build.id"] ?: fpParts.getOrNull(3) ?: ""
+            val type = props["TYPE"] ?: fpParts.getOrNull(4)?.substringAfter(":", "user") ?: "user"
+            val tags = props["TAGS"] ?: fpParts.getOrNull(5) ?: "release-keys"
+            val manufacturer = props["MANUFACTURER"] ?: "Google"
+            val model = props["MODEL"] ?: DEVICE_MODEL_MAP[device] ?: pifDevice.model
+            val securityPatch = props["SECURITY_PATCH"] ?: props["ro.build.version.security_patch"] ?: ""
+            val initialSdk = props["DEVICE_INITIAL_SDK_INT"] ?: props["ro.product.first_api_level"]
+                ?: initialSdkIntFor(device)
+
+            val pifJson = JSONObject().apply {
+                put("TYPE", type)
+                put("TAGS", tags)
+                put("ID", buildId)
+                put("BRAND", brand)
+                put("DEVICE", device)
+                put("FINGERPRINT", fingerprint)
+                put("MANUFACTURER", manufacturer)
+                put("MODEL", model)
+                put("PRODUCT", product)
+                put("RELEASE", release)
+                put("SECURITY_PATCH", securityPatch)
+                put("DEVICE_INITIAL_SDK_INT", initialSdk)
+            }
+            PifFetchResult.Success(model, pifJson)
+        } catch (e: Exception) {
+            PifFetchResult.Error("Daifuku fetch failed for ${pifDevice.model}: ${e.message}")
         }
     }
 }

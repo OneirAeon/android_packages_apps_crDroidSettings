@@ -2,10 +2,14 @@
 package com.crdroid.settings.fragments.misc;
 
 import android.app.ActivityManager;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.pm.IPackageDataObserver;
 import android.os.Bundle;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -46,7 +50,7 @@ public class PlayIntegritySettings extends AttestationSettings {
             }
             showJsonViewer(R.string.oa_pif_active_json, pretty);
         });
-        action("pif_fetch", this::fetchFromServer);
+        action("pif_fetch", this::showChannelPicker);
         action("pif_import", () -> pick("pif_config"));
         action("pif_edit", () -> edit("pif_config", R.string.oa_pif_edit,
                 mConfig.getString("pif_config", ""), true));
@@ -102,7 +106,51 @@ public class PlayIntegritySettings extends AttestationSettings {
     private void fetchFromServer() {
         if (getActivity() == null) return;
         final Context appContext = getActivity().getApplicationContext();
-        work(() -> PifAutoRefresh.INSTANCE.fetchNow(appContext), true);
+        workWithErrorDetail(() -> PifAutoRefresh.INSTANCE.fetchNow(appContext), true);
+    }
+
+    private void showChannelPicker() {
+        if (getActivity() == null) return;
+        final PifFetcher.PifChannel[] channels = {
+                PifFetcher.PifChannel.LATEST_RELEASE,
+                PifFetcher.PifChannel.CANARY,
+                PifFetcher.PifChannel.DAIFUKU_BETA
+        };
+        final CharSequence[] labels = {
+                getString(R.string.oa_pif_channel_beta),
+                getString(R.string.oa_pif_channel_canary),
+                getString(R.string.oa_pif_channel_daifuku)
+        };
+        showDialog(new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.oa_pif_select_channel)
+                .setItems(labels, (dialog, which) -> showDevicePicker(channels[which]))
+                .setNegativeButton(android.R.string.cancel, null)
+                .create());
+    }
+
+    private void showDevicePicker(PifFetcher.PifChannel channel) {
+        if (getActivity() == null) return;
+        final List<String> codes = new ArrayList<>();
+        final List<CharSequence> labels = new ArrayList<>();
+        codes.add(null);
+        labels.add(getString(R.string.oa_pif_device_auto));
+        for (Map.Entry<String, String> entry : PifFetcher.INSTANCE.getDEVICE_MODEL_MAP().entrySet()) {
+            codes.add(entry.getKey());
+            labels.add(entry.getValue() + " (" + entry.getKey() + ")");
+        }
+        final CharSequence[] items = labels.toArray(new CharSequence[0]);
+        showDialog(new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.oa_pif_select_device)
+                .setItems(items, (dialog, which) -> fetchSelectedDevice(channel, codes.get(which)))
+                .setNegativeButton(android.R.string.cancel, null)
+                .create());
+    }
+
+    private void fetchSelectedDevice(PifFetcher.PifChannel channel, String deviceCode) {
+        if (getActivity() == null) return;
+        final Context appContext = getActivity().getApplicationContext();
+        workWithErrorDetail(
+                () -> PifAutoRefresh.INSTANCE.fetchDevice(appContext, channel, deviceCode), true);
     }
 
     private JSONObject profile() {
