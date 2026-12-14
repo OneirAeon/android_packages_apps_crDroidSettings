@@ -22,7 +22,7 @@ import kotlin.math.abs
  *
  * Every call does network I/O and must run off the main thread.
  */
-internal object PifFetcher {
+object PifFetcher {
     private const val TAG = "PifFetcher"
 
     private const val GOOGLE_URL = "https://developer.android.com"
