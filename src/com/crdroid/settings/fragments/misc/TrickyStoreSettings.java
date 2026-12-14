@@ -7,7 +7,6 @@ import android.os.Bundle;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
-import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.settings.R;
 
@@ -65,14 +64,6 @@ public class TrickyStoreSettings extends AttestationSettings {
         action("ts_targets_defaults", () -> confirm(R.string.oa_ts_targets_defaults,
                 R.string.oa_ts_targets_defaults_confirm, this::loadDefaultTargets));
         action("ts_add", this::chooseApplication);
-        action("ts_rkp_request", () -> confirm(R.string.oa_ts_rkp_title,
-                R.string.oa_ts_rkp_confirm, () -> work(() -> {
-                    android.app.ActivityManager.getService().provisionDuckRkp();
-                }, true)));
-        findPreference("ts_rkp_enabled").setOnPreferenceChangeListener((preference, value) -> {
-            save("duck_keybox_enabled", Boolean.TRUE.equals(value) ? "1" : "0");
-            return false;
-        });
     }
 
     private Map<String, String> targets() {
@@ -149,8 +140,7 @@ public class TrickyStoreSettings extends AttestationSettings {
     @Override
     protected void updatePreferences() {
         boolean present = mConfig.getBoolean("ts_keybox_present", false);
-        boolean rkpPresentEarly = mConfig.getBoolean("duck_keybox_present", false);
-        findPreference("ts_enabled").setEnabled(present || rkpPresentEarly);
+        findPreference("ts_enabled").setEnabled(present);
         findPreference("ts_delete").setEnabled(present);
         findPreference("ts_keybox_info").setSummary(present
                 ? mConfig.getString("ts_keybox_summary", "")
@@ -158,31 +148,6 @@ public class TrickyStoreSettings extends AttestationSettings {
         String patch = mConfig.getString("ts_patch", "");
         findPreference("ts_patch").setSummary(patch.isEmpty()
                 ? getString(R.string.oa_ts_patch_summary) : patch);
-        // Live RKP state gates the controls: available HAL, busy stage and last error.
-        Bundle duck = new Bundle();
-        try {
-            duck = android.app.ActivityManager.getService().getDuckRkpState();
-        } catch (Exception ignored) {
-            // Service not ready yet; leave the controls disabled.
-        }
-        boolean rkpEnabled = mConfig.getBoolean("duck_rkp_enabled", false);
-        boolean rkpPresent = mConfig.getBoolean("duck_keybox_present", false);
-        boolean available = duck.getBoolean("available", false);
-        boolean busy = duck.getBoolean("busy", false);
-        ((SwitchPreferenceCompat) findPreference("ts_rkp_enabled")).setChecked(rkpEnabled);
-        findPreference("ts_rkp_enabled").setEnabled(available);
-        findPreference("ts_rkp_request").setEnabled(available && rkpEnabled && !busy);
-        String duckError = duck.getString("error", "");
-        String duckSummary;
-        if (busy) {
-            duckSummary = duck.getString("stage", "idle");
-        } else if (!duckError.isEmpty()) {
-            duckSummary = duckError;
-        } else {
-            duckSummary = rkpPresent ? mConfig.getString("duck_keybox_summary", "")
-                    : getString(R.string.oa_attestation_empty);
-        }
-        findPreference("ts_rkp_info").setSummary(duckSummary);
         PreferenceCategory category = findPreference("ts_target_list");
         category.removeAll();
         Map<String, String> targetMap = targets();

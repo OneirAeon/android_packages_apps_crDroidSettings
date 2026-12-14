@@ -82,8 +82,6 @@ assert 'ListPreference' not in ts
 assert 'chooseMode(apps.get(which).packageName)' in ts and 'chooseMode(pkg)' in ts
 assert 'else if (next.equals("remove"))' in ts
 assert 'new AlertDialog.Builder' in ts and ').show()' not in ts
-assert 'getDuckRkpState()' in ts
-assert 'findPreference("ts_rkp_enabled").setEnabled(available)' in ts
 assert 'profile.put(FLAGS[i], DEFAULTS[i])' in pif
 assert 'profile.remove(flag)' not in pif
 gp = (SOURCE / 'GamePropsSettings.java').read_text()

@@ -309,11 +309,7 @@ public abstract class AttestationSettings extends SettingsPreferenceFragment {
                 }
                 if (error) {
                     rejected.run();
-                    if (detail != null && !detail.trim().isEmpty()) {
-                        Toast.makeText(getActivity(), detail, Toast.LENGTH_LONG).show();
-                    } else {
-                        showError();
-                    }
+                    showError(detail);
                     // A rejected import must leave the existing configuration usable.
                     if (notify) refresh();
                 } else {
@@ -330,8 +326,17 @@ public abstract class AttestationSettings extends SettingsPreferenceFragment {
     }
 
     private void showError() {
-        if (isAdded()) Toast.makeText(getActivity(), R.string.oa_attestation_error,
-                Toast.LENGTH_LONG).show();
+        showError(null);
+    }
+
+    private void showError(String detail) {
+        if (!isAdded()) return;
+        if (detail != null && !detail.trim().isEmpty()) {
+            Toast.makeText(getActivity(), detail, Toast.LENGTH_LONG).show();
+        } else {
+            Toast.makeText(getActivity(), R.string.oa_attestation_error,
+                    Toast.LENGTH_LONG).show();
+        }
     }
 
     private void tintPreferenceIcons(PreferenceGroup group) {
