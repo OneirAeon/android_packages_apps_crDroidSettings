@@ -11,6 +11,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -21,6 +22,8 @@ import android.text.InputType;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -67,7 +70,7 @@ public abstract class AttestationSettings extends SettingsPreferenceFragment {
         getPreferenceScreen().setEnabled(false);
         SwitchPreferenceCompat enabled = findPreference(enableKey());
         enabled.setOnPreferenceChangeListener((preference, value) -> {
-            save(enableKey(), Boolean.TRUE.equals(value) ? "1" : "0");
+            onEnableToggle(Boolean.TRUE.equals(value));
             return false;
         });
     }
@@ -109,6 +112,29 @@ public abstract class AttestationSettings extends SettingsPreferenceFragment {
     @Override
     public int getMetricsCategory() {
         return MetricsProto.MetricsEvent.CRDROID_SETTINGS;
+    }
+
+    protected void onEnableToggle(boolean enabled) {
+        save(enableKey(), enabled ? "1" : "0");
+    }
+
+    protected void showJsonViewer(int title, String json) {
+        if (getActivity() == null) return;
+        float density = getResources().getDisplayMetrics().density;
+        int pad = Math.round(16f * density);
+        ScrollView scroll = new ScrollView(getActivity());
+        TextView view = new TextView(getActivity());
+        view.setTypeface(Typeface.MONOSPACE);
+        view.setTextSize(12f);
+        view.setTextIsSelectable(true);
+        view.setPadding(pad, pad, pad, pad);
+        view.setText(json);
+        scroll.addView(view);
+        showDialog(new AlertDialog.Builder(getActivity())
+                .setTitle(title)
+                .setView(scroll)
+                .setPositiveButton(android.R.string.ok, null)
+                .create());
     }
 
     protected void action(String key, Runnable action) {

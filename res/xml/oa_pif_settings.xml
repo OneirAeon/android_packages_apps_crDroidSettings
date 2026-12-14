@@ -21,8 +21,12 @@
         <Preference
             android:key="pif_profile"
             android:icon="@drawable/ic_info_outline_24dp"
-            android:title="@string/oa_pif_profile"
-            android:selectable="false" />
+            android:title="@string/oa_pif_profile" />
+        <Preference
+            android:key="pif_fetch"
+            android:icon="@drawable/ic_sync"
+            android:title="@string/oa_pif_fetch"
+            android:summary="@string/oa_pif_fetch_summary" />
         <Preference
             android:key="pif_import"
             android:icon="@drawable/ic_download_for_offline"

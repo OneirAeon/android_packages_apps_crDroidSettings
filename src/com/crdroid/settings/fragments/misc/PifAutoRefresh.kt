@@ -259,10 +259,59 @@ object PifAutoRefresh {
             Log.w(TAG, "Failed to write the seeded config")
             return true
         }
+        runCatching { ActivityManager.getService().setAttestationConfig("pif_enabled", "1") }
         setSource(ctx, PifChannel.LATEST_RELEASE, device)
         Log.i(TAG, "Seeded $fingerprint for ${device.device}")
         postUpdated(ctx, result.model, result.pifData.optString("SECURITY_PATCH"))
         return true
+    }
+
+    /**
+     * Manual on-demand fetch from Google's Pixel Beta / Canary endpoints (same sources as
+     * crDroid 16 / Evolution-X). Preserves existing advanced spoof flags, saves the profile,
+     * and enables PIF so clean-flash users can turn it on with a single tap.
+     */
+    @Synchronized
+    fun fetchNow(context: Context): String {
+        val ctx = context.applicationContext
+        val channels = listOf(PifChannel.LATEST_RELEASE, PifChannel.CANARY)
+        var lastError = "No Pixel fingerprint available"
+        for (channel in channels) {
+            val list = runCatching { PifFetcher.fetchDevices(channel) }
+                .onFailure { lastError = it.message ?: "Network error" }
+                .getOrNull() ?: continue
+            if (list.devices.isEmpty()) continue
+            val suggested = PifFetcher.suggestedDevices(list.devices, PifFetcher.currentInitialSdk())
+            val device = list.devices.firstOrNull { it.device in suggested }
+                ?: list.devices.first()
+            val result = runCatching {
+                PifFetcher.buildConfig(device, channel, list.apiKey)
+            }.onFailure { lastError = it.message ?: "Build config failed" }.getOrNull()
+            if (result is PifFetchResult.Success) {
+                val fingerprint = result.pifData.optString("FINGERPRINT")
+                if (!isValidFingerprint(fingerprint)) {
+                    lastError = "Invalid fingerprint returned"
+                    continue
+                }
+                val existingRaw = runCatching { readConfig(ctx) }.getOrNull().takeIf { !it.isNullOrBlank() }
+                val merged = mergeFetchedConfig(result.pifData, existingRaw)
+                ActivityManager.getService().setAttestationConfig(PIF_CONFIG, merged)
+                ActivityManager.getService().setAttestationConfig("pif_enabled", "1")
+                setSource(ctx, channel, device)
+                if (isUnlocked(ctx)) {
+                    val now = System.currentTimeMillis()
+                    prefs(ctx).edit()
+                        .putLong(PREF_LAST_CHECKED, now)
+                        .putLong(PREF_LAST_UPDATED, now)
+                        .apply()
+                }
+                Log.i(TAG, "Manually fetched $fingerprint (${result.model}) from $channel")
+                return result.model
+            } else if (result is PifFetchResult.Error) {
+                lastError = result.message
+            }
+        }
+        throw IllegalStateException(lastError)
     }
 
     private fun readConfig(ctx: Context): String =

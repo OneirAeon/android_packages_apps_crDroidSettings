@@ -67,4 +67,19 @@
     <string name="oa_pif_auto_refresh_channel_description">Memberi tahu ketika fingerprint yang lebih baru diterapkan secara otomatis</string>
     <string name="oa_pif_auto_refresh_notification_title">Fingerprint diperbarui</string>
     <string name="oa_pif_auto_refresh_notification_text">Menerapkan fingerprint %1$s yang lebih baru (security patch %2$s) dan menghapus data Play Store.</string>
+    <string name="oa_tap_view_json">Ketuk untuk melihat JSON aktif</string>
+    <string name="oa_pif_active_json">JSON PIF aktif</string>
+    <string name="oa_pif_fetch">Ambil fingerprint Pixel</string>
+    <string name="oa_pif_fetch_summary">Unduh profil Pixel terbaru dari server Google</string>
+    <string name="oa_gp_active_json">JSON props game aktif</string>
+    <string name="oa_gp_config_count">%1$d aplikasi dikonfigurasi</string>
+    <string name="oa_gp_load_presets">Muat preset bawaan</string>
+    <string name="oa_gp_load_presets_summary">Terapkan preset spoofing game bawaan crDroid / Evolution-X</string>
+    <string name="oa_gp_load_presets_confirm">Ganti konfigurasi props game saat ini dengan preset bawaan crDroid / Evolution-X dan aktifkan spoofing?</string>
+    <string name="oa_gp_per_app_title">Props per aplikasi</string>
+    <string name="oa_gp_add_app">Tambah aplikasi</string>
+    <string name="oa_gp_add_app_summary">Pilih aplikasi terinstal lalu tentukan preset perangkat</string>
+    <string name="oa_gp_configured_apps">Aplikasi terkonfigurasi</string>
+    <string name="oa_gp_remove_app">Hapus aplikasi</string>
+    <string name="oa_gp_custom_props">Props kustom</string>
 </resources>

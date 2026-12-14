@@ -70,4 +70,19 @@
     <string name="oa_pif_auto_refresh_channel_description">Tells you when a newer fingerprint was applied automatically</string>
     <string name="oa_pif_auto_refresh_notification_title">Fingerprint updated</string>
     <string name="oa_pif_auto_refresh_notification_text">Applied a newer %1$s fingerprint (security patch %2$s) and cleared Play Store data.</string>
+    <string name="oa_tap_view_json">Tap to view active JSON</string>
+    <string name="oa_pif_active_json">Active PIF JSON</string>
+    <string name="oa_pif_fetch">Fetch Pixel fingerprint</string>
+    <string name="oa_pif_fetch_summary">Download the latest Pixel profile from Google servers</string>
+    <string name="oa_gp_active_json">Active game props JSON</string>
+    <string name="oa_gp_config_count">%1$d app(s) configured</string>
+    <string name="oa_gp_load_presets">Load built-in presets</string>
+    <string name="oa_gp_load_presets_summary">Apply default crDroid / Evolution-X game spoofing presets</string>
+    <string name="oa_gp_load_presets_confirm">Replace the current game props config with built-in crDroid / Evolution-X presets and enable spoofing?</string>
+    <string name="oa_gp_per_app_title">Per-app props</string>
+    <string name="oa_gp_add_app">Add app</string>
+    <string name="oa_gp_add_app_summary">Pick an installed app and assign a device preset</string>
+    <string name="oa_gp_configured_apps">Configured apps</string>
+    <string name="oa_gp_remove_app">Remove app</string>
+    <string name="oa_gp_custom_props">Custom props</string>
 </resources>

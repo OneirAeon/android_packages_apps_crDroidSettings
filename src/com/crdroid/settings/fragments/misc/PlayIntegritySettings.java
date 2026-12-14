@@ -2,6 +2,7 @@
 package com.crdroid.settings.fragments.misc;
 
 import android.app.ActivityManager;
+import android.content.Context;
 import android.content.pm.IPackageDataObserver;
 import android.os.Bundle;
 
@@ -24,8 +25,28 @@ public class PlayIntegritySettings extends AttestationSettings {
     @Override protected String enableKey() { return "pif_enabled"; }
 
     @Override
+    protected void onEnableToggle(boolean enabled) {
+        if (enabled && mConfig.getString("pif_config", "").isEmpty()) {
+            fetchFromServer();
+            return;
+        }
+        super.onEnableToggle(enabled);
+    }
+
+    @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
+        action("pif_profile", () -> {
+            String raw = mConfig.getString("pif_config", "");
+            if (raw.isEmpty()) return;
+            String pretty = raw;
+            try {
+                pretty = new JSONObject(raw).toString(2);
+            } catch (JSONException ignored) {
+            }
+            showJsonViewer(R.string.oa_pif_active_json, pretty);
+        });
+        action("pif_fetch", this::fetchFromServer);
         action("pif_import", () -> pick("pif_config"));
         action("pif_edit", () -> edit("pif_config", R.string.oa_pif_edit,
                 mConfig.getString("pif_config", ""), true));
@@ -78,6 +99,12 @@ public class PlayIntegritySettings extends AttestationSettings {
         PifAutoRefresh.INSTANCE.sync(getActivity());
     }
 
+    private void fetchFromServer() {
+        if (getActivity() == null) return;
+        final Context appContext = getActivity().getApplicationContext();
+        work(() -> PifAutoRefresh.INSTANCE.fetchNow(appContext), true);
+    }
+
     private JSONObject profile() {
         try {
             return new JSONObject(mConfig.getString("pif_config", "{}"));
@@ -89,18 +116,33 @@ public class PlayIntegritySettings extends AttestationSettings {
     @Override
     protected void updatePreferences() {
         boolean present = !mConfig.getString("pif_config", "").isEmpty();
-        findPreference("pif_enabled").setEnabled(present);
+        findPreference("pif_enabled").setEnabled(true);
         ((SwitchPreferenceCompat) findPreference("pif_auto_refresh")).setChecked(
                 PifAutoRefresh.INSTANCE.isEnabled(getActivity()));
         findPreference("pif_delete").setEnabled(present);
         findPreference("pif_reset").setEnabled(present);
+        findPreference("pif_profile").setSelectable(present);
         JSONObject profile = profile();
-        String summary = profile.optString("MODEL", "");
+        StringBuilder summary = new StringBuilder();
+        String model = profile.optString("MODEL", "");
+        String patch = profile.optString("SECURITY_PATCH", "");
         String fingerprint = profile.optString("FINGERPRINT", "");
-        if (!fingerprint.isEmpty()) summary += (summary.isEmpty() ? "" : "\n") + fingerprint;
-        findPreference("pif_profile").setSummary(summary.isEmpty()
+        if (!model.isEmpty()) summary.append(model);
+        if (!patch.isEmpty()) {
+            if (summary.length() > 0) summary.append(" ? ");
+            summary.append(patch);
+        }
+        if (!fingerprint.isEmpty()) {
+            if (summary.length() > 0) summary.append('\n');
+            summary.append(fingerprint);
+        }
+        if (present) {
+            if (summary.length() > 0) summary.append('\n');
+            summary.append(getString(R.string.oa_tap_view_json));
+        }
+        findPreference("pif_profile").setSummary(summary.length() == 0
                 ? getString(present ? R.string.oa_pif_profile_present : R.string.oa_attestation_empty)
-                : summary);
+                : summary.toString());
         for (int i = 0; i < FLAGS.length; i++) {
             SwitchPreferenceCompat toggle = findPreference(FLAGS[i]);
             String value = profile.optString(FLAGS[i], Boolean.toString(DEFAULTS[i]));

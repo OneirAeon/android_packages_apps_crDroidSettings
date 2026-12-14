@@ -13,8 +13,12 @@
         <Preference
             android:key="gp_config_info"
             android:icon="@drawable/ic_info_outline_24dp"
-            android:title="@string/oa_gp_config"
-            android:selectable="false" />
+            android:title="@string/oa_gp_config" />
+        <Preference
+            android:key="gp_load_presets"
+            android:icon="@drawable/ic_restore"
+            android:title="@string/oa_gp_load_presets"
+            android:summary="@string/oa_gp_load_presets_summary" />
         <Preference
             android:key="gp_import"
             android:icon="@drawable/ic_download_for_offline"
@@ -28,6 +32,18 @@
             android:icon="@drawable/ic_delete"
             android:title="@string/oa_gp_delete" />
     </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/oa_gp_per_app_title">
+        <Preference
+            android:key="gp_add_app"
+            android:icon="@drawable/ic_add_24dp"
+            android:title="@string/oa_gp_add_app"
+            android:summary="@string/oa_gp_add_app_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="gp_app_list"
+        android:title="@string/oa_gp_configured_apps" />
 
     <com.android.settingslib.widget.FooterPreference
         android:key="gp_notice"

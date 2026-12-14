@@ -103,7 +103,8 @@ public class TrickyStoreSettings extends AttestationSettings {
     @Override
     protected void updatePreferences() {
         boolean present = mConfig.getBoolean("ts_keybox_present", false);
-        findPreference("ts_enabled").setEnabled(present);
+        boolean rkpPresentEarly = mConfig.getBoolean("duck_keybox_present", false);
+        findPreference("ts_enabled").setEnabled(present || rkpPresentEarly);
         findPreference("ts_delete").setEnabled(present);
         findPreference("ts_keybox_info").setSummary(present
                 ? mConfig.getString("ts_keybox_summary", "")
