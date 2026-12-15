@@ -41,7 +41,11 @@
             android:title="@string/oa_pif_delete" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="@string/oa_pif_advanced">
+    <PreferenceCategory android:key="pif_advanced_category">
+        <Preference
+            android:key="pif_advanced_toggle"
+            android:icon="@drawable/ic_settings_expand_more"
+            android:title="@string/oa_pif_advanced" />
         <SwitchPreferenceCompat
             android:key="spoofBuild"
             android:title="@string/oa_pif_build"
@@ -72,12 +76,11 @@
             android:title="@string/oa_pif_vending_sdk"
             android:persistent="false"
             app:iconSpaceReserved="false" />
+        <Preference
+            android:key="pif_reset"
+            android:icon="@drawable/ic_restore"
+            android:title="@string/oa_pif_reset" />
     </PreferenceCategory>
-
-    <Preference
-        android:key="pif_reset"
-        android:icon="@drawable/ic_restore"
-        android:title="@string/oa_pif_reset" />
 
     <Preference
         android:key="pif_wipe"

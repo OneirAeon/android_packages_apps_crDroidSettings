@@ -5,6 +5,7 @@ import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.pm.IPackageDataObserver;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 
 import java.util.ArrayList;
@@ -13,17 +14,22 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
+import androidx.preference.Preference;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.settings.R;
+import com.crdroid.settings.ui.ExpressivePalette;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 
 import org.json.JSONException;
 import org.json.JSONObject;
 
 public class PlayIntegritySettings extends AttestationSettings {
+    private static final String STATE_ADVANCED_EXPANDED = "pif_advanced_expanded";
     private static final String[] FLAGS = {"spoofBuild", "spoofProps", "spoofProvider",
             "spoofSignature", "spoofVendingBuild", "spoofVendingSdk"};
     private static final boolean[] DEFAULTS = {true, true, false, false, true, false};
+    private boolean mAdvancedExpanded;
 
     @Override protected int xmlResource() { return R.xml.oa_pif_settings; }
     @Override protected String enableKey() { return "pif_enabled"; }
@@ -48,6 +54,16 @@ public class PlayIntegritySettings extends AttestationSettings {
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
+        if (state != null) {
+            mAdvancedExpanded = state.getBoolean(STATE_ADVANCED_EXPANDED, false);
+        }
+        action("pif_advanced_toggle", () -> {
+            mAdvancedExpanded = !mAdvancedExpanded;
+            updateAdvancedDropdown(profile(), !mConfig.getString("pif_config", "").isEmpty());
+            if (getListView() != null) {
+                getListView().invalidateItemDecorations();
+            }
+        });
         action("pif_profile", () -> {
             String raw = mConfig.getString("pif_config", "");
             if (raw.isEmpty()) return;
@@ -109,6 +125,12 @@ public class PlayIntegritySettings extends AttestationSettings {
             return false;
         });
         PifAutoRefresh.INSTANCE.sync(getActivity());
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putBoolean(STATE_ADVANCED_EXPANDED, mAdvancedExpanded);
     }
 
     private void fetchFromServer() {
@@ -185,7 +207,7 @@ public class PlayIntegritySettings extends AttestationSettings {
         String fingerprint = profile.optString("FINGERPRINT", "");
         if (!model.isEmpty()) summary.append(model);
         if (!patch.isEmpty()) {
-            if (summary.length() > 0) summary.append(" ? ");
+            if (summary.length() > 0) summary.append(" \u00b7 ");
             summary.append(patch);
         }
         if (!fingerprint.isEmpty()) {
@@ -199,11 +221,42 @@ public class PlayIntegritySettings extends AttestationSettings {
         findPreference("pif_profile").setSummary(summary.length() == 0
                 ? getString(present ? R.string.oa_pif_profile_present : R.string.oa_attestation_empty)
                 : summary.toString());
+        updateAdvancedDropdown(profile, present);
+    }
+
+    private void updateAdvancedDropdown(JSONObject profile, boolean present) {
+        int activeCount = 0;
         for (int i = 0; i < FLAGS.length; i++) {
             SwitchPreferenceCompat toggle = findPreference(FLAGS[i]);
             String value = profile.optString(FLAGS[i], Boolean.toString(DEFAULTS[i]));
-            toggle.setChecked(value.equals("1") || value.equalsIgnoreCase("true"));
+            boolean checked = value.equals("1") || value.equalsIgnoreCase("true");
+            if (checked) activeCount++;
+            toggle.setChecked(checked);
             toggle.setEnabled(present);
+            toggle.setVisible(mAdvancedExpanded);
+        }
+        Preference reset = findPreference("pif_reset");
+        if (reset != null) {
+            reset.setEnabled(present);
+            reset.setVisible(mAdvancedExpanded);
+        }
+        Preference toggleHeader = findPreference("pif_advanced_toggle");
+        if (toggleHeader != null && getContext() != null) {
+            toggleHeader.setSummary(getString(
+                    R.string.oa_pif_advanced_summary, activeCount, FLAGS.length));
+            int iconRes = mAdvancedExpanded
+                    ? R.drawable.ic_settings_expand_less
+                    : R.drawable.ic_settings_expand_more;
+            Drawable rawIcon = getContext().getDrawable(iconRes);
+            if (rawIcon != null) {
+                toggleHeader.setIcon(new ExpressivePreferenceFragment.TonalIconBadgeDrawable(
+                        getContext(),
+                        rawIcon,
+                        ExpressivePalette.badgeContainer(
+                                getContext(), ExpressivePalette.BadgeTone.INDIGO),
+                        ExpressivePalette.badgeContent(
+                                getContext(), ExpressivePalette.BadgeTone.INDIGO)));
+            }
         }
     }
 }

@@ -32,18 +32,15 @@
 
     <PreferenceCategory android:title="@string/oa_ts_targets">
         <Preference
+            android:key="ts_manage_targets"
+            android:icon="@drawable/ic_apps"
+            android:title="@string/oa_ts_manage_targets"
+            android:fragment="com.crdroid.settings.fragments.misc.TrickyStoreTargetListFragment" />
+        <Preference
             android:key="ts_targets_defaults"
             android:icon="@drawable/ic_restore"
             android:title="@string/oa_ts_targets_defaults"
             android:summary="@string/oa_ts_targets_defaults_summary" />
-        <Preference
-            android:key="ts_add"
-            android:icon="@drawable/ic_add_24dp"
-            android:title="@string/oa_ts_add" />
-        <Preference
-            android:key="ts_targets_edit"
-            android:icon="@drawable/ic_edit_24dp"
-            android:title="@string/oa_ts_targets_edit" />
         <Preference
             android:key="ts_targets_import"
             android:icon="@drawable/ic_download_for_offline"
@@ -52,16 +49,7 @@
             android:key="ts_targets_export"
             android:icon="@drawable/ic_upload"
             android:title="@string/oa_ts_targets_export" />
-        <Preference
-            android:key="ts_format"
-            android:icon="@drawable/ic_info_outline_24dp"
-            android:summary="@string/oa_ts_targets_format"
-            android:selectable="false" />
     </PreferenceCategory>
-
-    <PreferenceCategory
-        android:key="ts_target_list"
-        android:title="@string/oa_ts_targets" />
 
     <com.android.settingslib.widget.FooterPreference
         android:key="ts_notice"

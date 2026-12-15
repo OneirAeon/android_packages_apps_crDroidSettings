@@ -86,4 +86,21 @@
     <string name="oa_gp_configured_apps">Aplikasi terkonfigurasi</string>
     <string name="oa_gp_remove_app">Hapus aplikasi</string>
     <string name="oa_gp_custom_props">Props kustom</string>
+    <string name="oa_ts_manage_targets">Kelola daftar target</string>
+    <string name="oa_ts_manage_targets_summary">%1$d target aktif</string>
+    <string name="oa_ts_search_hint">Cari aplikasi atau paket…</string>
+    <string name="oa_ts_show_system">Tampilkan aplikasi sistem</string>
+    <string name="oa_ts_active_only">Target (%1$d)</string>
+    <string name="oa_ts_no_apps_found">Aplikasi tidak ditemukan</string>
+    <string name="oa_ts_save_targets">Simpan</string>
+    <string name="oa_ts_targets_saved">Daftar target disimpan</string>
+    <string name="oa_ts_mode_auto">Otomatis</string>
+    <string name="oa_ts_mode_leaf">Leaf hack (?)</string>
+    <string name="oa_ts_mode_generate">Buat (!)</string>
+    <string name="oa_ts_mode_skip">Lewati (-)</string>
+    <string name="oa_ts_mode_short_auto">Auto</string>
+    <string name="oa_ts_mode_short_leaf">Leaf</string>
+    <string name="oa_ts_mode_short_gen">Gen</string>
+    <string name="oa_ts_mode_short_skip">Skip</string>
+    <string name="oa_pif_advanced_summary">%1$d dari %2$d aktif</string>
 </resources>

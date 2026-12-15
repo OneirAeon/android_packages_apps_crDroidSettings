@@ -27,10 +27,12 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.TextView;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
@@ -80,6 +82,8 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
             list.setClipToPadding(false);
             if (!mDecorationAttached) {
                 list.addItemDecoration(new ExpressiveSegmentedCardDecoration(ctx));
+                list.addOnChildAttachStateChangeListener(
+                        new ExpressiveTypographyAttachListener(ctx, list));
                 mDecorationAttached = true;
             }
         }
@@ -175,8 +179,8 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
         public TonalIconBadgeDrawable(@NonNull Context ctx, @NonNull Drawable icon,
                 @ColorInt int containerColor, @ColorInt int contentColor) {
             float density = ctx.getResources().getDisplayMetrics().density;
-            mSizePx = Math.round(38f * density);
-            mIconInsetPx = Math.round(9f * density);
+            mSizePx = Math.round(34f * density);
+            mIconInsetPx = Math.round(8f * density);
             mCirclePaint.setStyle(Paint.Style.FILL);
             mCirclePaint.setColor(containerColor);
             mInner = icon.mutate();
@@ -245,12 +249,12 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
 
         ExpressiveSegmentedCardDecoration(Context ctx) {
             float density = ctx.getResources().getDisplayMetrics().density;
-            mOuterRadius = 22f * density;
+            mOuterRadius = 20f * density;
             mInnerRadius = 4f * density;
             mHorizontal = Math.round(16f * density);
             mItemGap = Math.round(2f * density);
             mGroupTop = Math.round(4f * density);
-            mGroupBottom = Math.round(12f * density);
+            mGroupBottom = Math.round(10f * density);
             mFill.setStyle(Paint.Style.FILL);
             mFill.setColor(ExpressivePalette.cardSurface(ctx));
         }
@@ -320,6 +324,66 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
                 mPath.addRoundRect(mBounds, radii, Path.Direction.CW);
                 canvas.drawPath(mPath, mFill);
             }
+        }
+    }
+
+    /**
+     * Harmonizes A14 Preference typography and row density to match M3 Expressive / Routines
+     * proportions (~15.5sp titles, ~12.5sp summaries, compact 52dp rows).
+     */
+    private static final class ExpressiveTypographyAttachListener
+            implements RecyclerView.OnChildAttachStateChangeListener {
+
+        private final RecyclerView mList;
+        private final int mCardPadH;
+        private final int mCardPadV;
+        private final int mCardMinHeight;
+        private final int mCatPadH;
+        private final int mCatPadTop;
+        private final int mCatPadBottom;
+
+        ExpressiveTypographyAttachListener(Context ctx, RecyclerView list) {
+            mList = list;
+            float density = ctx.getResources().getDisplayMetrics().density;
+            mCardPadH = Math.round(14f * density);
+            mCardPadV = Math.round(11f * density);
+            mCardMinHeight = Math.round(52f * density);
+            mCatPadH = Math.round(20f * density);
+            mCatPadTop = Math.round(12f * density);
+            mCatPadBottom = Math.round(4f * density);
+        }
+
+        @Override
+        public void onChildViewAttachedToWindow(@NonNull View view) {
+            int pos = mList.getChildAdapterPosition(view);
+            if (pos == RecyclerView.NO_POSITION) return;
+            Preference pref = ExpressiveSegmentedCardDecoration.getPreference(mList, pos);
+            if (pref == null) return;
+
+            TextView title = view.findViewById(android.R.id.title);
+            TextView summary = view.findViewById(android.R.id.summary);
+
+            if (isCardItem(pref)) {
+                view.setMinimumHeight(mCardMinHeight);
+                view.setPaddingRelative(mCardPadH, mCardPadV, mCardPadH, mCardPadV);
+                if (title != null) {
+                    title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
+                }
+                if (summary != null) {
+                    summary.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+                }
+            } else if (pref instanceof PreferenceCategory) {
+                view.setMinimumHeight(0);
+                view.setPaddingRelative(mCatPadH, mCatPadTop, mCatPadH, mCatPadBottom);
+                if (title != null) {
+                    title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+                }
+            }
+        }
+
+        @Override
+        public void onChildViewDetachedFromWindow(@NonNull View view) {
+            // No-op
         }
     }
 }

@@ -1,19 +1,11 @@
 /* Licensed under the Apache License, Version 2.0. */
 package com.crdroid.settings.fragments.misc;
 
-import android.app.AlertDialog;
-import android.content.pm.ApplicationInfo;
 import android.os.Bundle;
-
-import androidx.preference.Preference;
-import androidx.preference.PreferenceCategory;
 
 import com.android.settings.R;
 
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 public class TrickyStoreSettings extends AttestationSettings {
@@ -59,20 +51,18 @@ public class TrickyStoreSettings extends AttestationSettings {
                 mConfig.getString("ts_patch", ""), false));
         action("ts_targets_import", () -> pick("ts_targets"));
         action("ts_targets_export", this::exportTargets);
-        action("ts_targets_edit", () -> edit("ts_targets", R.string.oa_ts_targets_edit,
-                mConfig.getString("ts_targets", ""), true));
         action("ts_targets_defaults", () -> confirm(R.string.oa_ts_targets_defaults,
                 R.string.oa_ts_targets_defaults_confirm, this::loadDefaultTargets));
-        action("ts_add", this::chooseApplication);
     }
 
     private Map<String, String> targets() {
         Map<String, String> targets = new LinkedHashMap<>();
         for (String line : mConfig.getString("ts_targets", "").split("\n")) {
-            if (line.isEmpty()) continue;
-            char suffix = line.charAt(line.length() - 1);
+            String trimmed = line.trim();
+            if (trimmed.isEmpty() || trimmed.startsWith("#")) continue;
+            char suffix = trimmed.charAt(trimmed.length() - 1);
             boolean mode = suffix == '?' || suffix == '!' || suffix == '-';
-            targets.put(mode ? line.substring(0, line.length() - 1) : line,
+            targets.put(mode ? trimmed.substring(0, trimmed.length() - 1) : trimmed,
                     mode ? String.valueOf(suffix) : "auto");
         }
         return targets;
@@ -93,50 +83,6 @@ public class TrickyStoreSettings extends AttestationSettings {
         save("ts_targets", text.toString());
     }
 
-    private void setTarget(String pkg, String mode) {
-        Map<String, String> targets = targets();
-        if (mode.equals("remove")) targets.remove(pkg);
-        else targets.put(pkg, mode);
-        StringBuilder text = new StringBuilder();
-        targets.forEach((name, value) -> text.append(name)
-                .append(value.equals("auto") ? "" : value).append('\n'));
-        save("ts_targets", text.toString());
-    }
-
-    private void chooseApplication() {
-        // Only package names leave this picker; server still checks every shared-UID sibling.
-        android.content.pm.PackageManager pm = getActivity().getPackageManager();
-        List<ApplicationInfo> apps = new ArrayList<>();
-        List<CharSequence> labels = new ArrayList<>();
-        work(() -> {
-            apps.addAll(pm.getInstalledApplications(0));
-            apps.sort(Comparator.comparing(info -> info.packageName));
-            for (ApplicationInfo info : apps) {
-                labels.add(info.loadLabel(pm) + "\n" + info.packageName);
-            }
-        }, false, () -> {
-            if (getActivity().isFinishing()) return;
-            showDialog(new AlertDialog.Builder(getActivity()).setTitle(R.string.oa_ts_add)
-                    .setItems(labels.toArray(new CharSequence[0]), (dialog, which) ->
-                            chooseMode(apps.get(which).packageName))
-                    .setNegativeButton(android.R.string.cancel, null).create());
-        });
-    }
-
-    private void chooseMode(String pkg) {
-        showDialog(new AlertDialog.Builder(getActivity()).setTitle(pkg)
-                .setItems(R.array.oa_ts_modes, (dialog, index) -> {
-                    String next = getResources().getStringArray(R.array.oa_ts_mode_values)[index];
-                    if (next.equals("!")) {
-                        confirm(R.string.oa_ts_software_title, R.string.oa_ts_software_warning,
-                                () -> setTarget(pkg, next));
-                    } else if (next.equals("remove")) {
-                        confirm(R.string.oa_ts_remove, R.string.oa_attestation_restart_notice,
-                                () -> setTarget(pkg, next));
-                    } else setTarget(pkg, next);
-                }).setNegativeButton(android.R.string.cancel, null).create());
-    }
-
     @Override
     protected void updatePreferences() {
         boolean present = mConfig.getBoolean("ts_keybox_present", false);
@@ -148,24 +94,9 @@ public class TrickyStoreSettings extends AttestationSettings {
         String patch = mConfig.getString("ts_patch", "");
         findPreference("ts_patch").setSummary(patch.isEmpty()
                 ? getString(R.string.oa_ts_patch_summary) : patch);
-        PreferenceCategory category = findPreference("ts_target_list");
-        category.removeAll();
-        Map<String, String> targetMap = targets();
-        category.setVisible(!targetMap.isEmpty());
-        targetMap.forEach((pkg, mode) -> {
-            Preference item = new Preference(getPrefContext());
-            item.setKey("ts_target:" + pkg);
-            item.setPersistent(false);
-            item.setIcon(R.drawable.ic_apps);
-            item.setTitle(pkg);
-            String[] values = getResources().getStringArray(R.array.oa_ts_mode_values);
-            int index = java.util.Arrays.asList(values).indexOf(mode);
-            item.setSummary(getResources().getStringArray(R.array.oa_ts_modes)[index]);
-            item.setOnPreferenceClickListener(preference -> {
-                chooseMode(pkg);
-                return true;
-            });
-            category.addPreference(item);
-        });
+        int count = targets().size();
+        findPreference("ts_manage_targets").setSummary(count > 0
+                ? getString(R.string.oa_ts_manage_targets_summary, count)
+                : getString(R.string.oa_attestation_empty));
     }
 }

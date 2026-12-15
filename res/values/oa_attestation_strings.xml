@@ -89,4 +89,21 @@
     <string name="oa_gp_configured_apps">Configured apps</string>
     <string name="oa_gp_remove_app">Remove app</string>
     <string name="oa_gp_custom_props">Custom props</string>
+    <string name="oa_ts_manage_targets">Manage target list</string>
+    <string name="oa_ts_manage_targets_summary">%1$d active target(s)</string>
+    <string name="oa_ts_search_hint">Search apps or packages…</string>
+    <string name="oa_ts_show_system">Show system apps</string>
+    <string name="oa_ts_active_only">Targets (%1$d)</string>
+    <string name="oa_ts_no_apps_found">No matching apps</string>
+    <string name="oa_ts_save_targets">Save</string>
+    <string name="oa_ts_targets_saved">Target list saved</string>
+    <string name="oa_ts_mode_auto">Auto</string>
+    <string name="oa_ts_mode_leaf">Leaf hack (?)</string>
+    <string name="oa_ts_mode_generate">Generate (!)</string>
+    <string name="oa_ts_mode_skip">Skip (-)</string>
+    <string name="oa_ts_mode_short_auto">Auto</string>
+    <string name="oa_ts_mode_short_leaf">Leaf</string>
+    <string name="oa_ts_mode_short_gen">Gen</string>
+    <string name="oa_ts_mode_short_skip">Skip</string>
+    <string name="oa_pif_advanced_summary">%1$d of %2$d enabled</string>
 </resources>
