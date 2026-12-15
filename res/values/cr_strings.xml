@@ -1094,6 +1094,11 @@
     <string name="qs_rows_landscape_title">Rows (landscape)</string>
     <string name="qqs_rows_portrait_title">Quick QS Rows (portrait)</string>
     <string name="qqs_rows_landscape_title">Quick QS Rows (landscape)</string>
+    <string name="qs_split_shade_landscape_title">Split shade in landscape</string>
+    <string name="qs_split_shade_landscape_summary">Show Quick Settings on the left and notifications on the right in landscape</string>
+    <string name="systemui_restart_title">Restart SystemUI</string>
+    <string name="systemui_restart_message">To apply this layout change cleanly, SystemUI needs to restart. Restart now?</string>
+    <string name="systemui_restart_now">Restart</string>
 
     <!-- Statusbar Clock background chip -->
     <string name="statusbar_clock_chip_title">Background chip</string>

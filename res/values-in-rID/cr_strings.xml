@@ -924,6 +924,11 @@
     <string name="qs_rows_landscape_title">Baris (landscape)</string>
     <string name="qqs_rows_portrait_title">Baris Setelan Cepat (potret)</string>
     <string name="qqs_rows_landscape_title">Baris Setelan Cepat (lanskap)</string>
+    <string name="qs_split_shade_landscape_title">Panel terpisah di lanskap</string>
+    <string name="qs_split_shade_landscape_summary">Tampilkan Setelan Cepat di kiri dan notifikasi di kanan saat mode lanskap</string>
+    <string name="systemui_restart_title">Mulai ulang SystemUI</string>
+    <string name="systemui_restart_message">Untuk menerapkan perubahan tata letak ini dengan bersih, SystemUI perlu dimulai ulang. Mulai ulang sekarang?</string>
+    <string name="systemui_restart_now">Mulai ulang</string>
     <!-- Statusbar Clock background chip -->
     <string name="statusbar_clock_chip_title">Latar belakang keping</string>
     <string name="statusbar_clock_chip_summary">Tampilkan kepingan beraksen di belakang jam</string>
