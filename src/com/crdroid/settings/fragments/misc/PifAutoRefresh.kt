@@ -116,7 +116,7 @@ object PifAutoRefresh {
         if (raw.isNullOrBlank()) return null
         val json = JSONObject(raw)
         Source(
-            channel = PifChannel.valueOf(json.getString("channel")),
+            channel = PifChannel.fromName(json.getString("channel")),
             device = json.getString("device").ifEmpty { return null },
             model = json.optString("model"),
         )
@@ -273,7 +273,7 @@ object PifAutoRefresh {
      */
     @Synchronized
     fun fetchNow(context: Context): String {
-        val channels = listOf(PifChannel.LATEST_RELEASE, PifChannel.CANARY, PifChannel.DAIFUKU_BETA)
+        val channels = listOf(PifChannel.LATEST_RELEASE, PifChannel.CANARY, PifChannel.COMMUNITY_GITHUB)
         var lastError = "No Pixel fingerprint available"
         for (channel in channels) {
             try {

@@ -32,15 +32,29 @@ object PifFetcher {
     private const val PIXEL_BULLETIN_URL = "https://source.android.com/docs/security/bulletin/pixel"
     private const val GITHUB_API_HOST = "api.github.com"
     private const val GITHUB_RAW_HOST = "raw.githubusercontent.com"
-    private const val DAIFUKU_REPO = "Vagelis1608/get_the_canary_miner"
-    private const val DAIFUKU_PATH = "betas/daifuku"
-    private const val DAIFUKU_CONTENTS_URL = "https://$GITHUB_API_HOST/repos/$DAIFUKU_REPO/contents/$DAIFUKU_PATH"
-    private const val DAIFUKU_RAW_BASE_URL = "https://$GITHUB_RAW_HOST/$DAIFUKU_REPO/main/$DAIFUKU_PATH"
+    private const val COMMUNITY_REPO = "Vagelis1608/get_the_canary_miner"
+    private const val COMMUNITY_BETAS_URL = "https://$GITHUB_API_HOST/repos/$COMMUNITY_REPO/contents/betas"
+    private const val COMMUNITY_RAW_BETAS_BASE = "https://$GITHUB_RAW_HOST/$COMMUNITY_REPO/main/betas"
+    private val FALLBACK_COMMUNITY_TRACKS = listOf("daifuku", "cinnamonbun")
+    private val RELEASED_DATE_REGEX = Regex("""(?im)^#\s*Released:\s*(\d{4}-\d{2}-\d{2})""")
+    private val PATCH_DATE_REGEX = Regex("""(?im)^(?:SECURITY_PATCH|ro\.build\.version\.security_patch)\s*=\s*(\d{4}-\d{2}-\d{2})""")
+    private val INCREMENTAL_REGEX = Regex("""(?im)^INCREMENTAL\s*=\s*(\d+)""")
 
     private val VERSIONS_REGEX =
         Regex("""(?:https://developer\.android\.com)?/about/versions/(\d+)""")
 
-    enum class PifChannel { LATEST_RELEASE, CANARY, DAIFUKU_BETA }
+    enum class PifChannel {
+        LATEST_RELEASE,
+        CANARY,
+        COMMUNITY_GITHUB;
+
+        companion object {
+            fun fromName(name: String): PifChannel = when (name) {
+                "DAIFUKU_BETA" -> COMMUNITY_GITHUB
+                else -> valueOf(name)
+            }
+        }
+    }
 
     data class PifDevice(
         val product: String,
@@ -127,14 +141,14 @@ object PifFetcher {
     fun fetchDevices(channel: PifChannel): DeviceList = when (channel) {
         PifChannel.LATEST_RELEASE -> DeviceList(fetchAvailableDevices(), null)
         PifChannel.CANARY -> fetchAvailableCanaryDevices().let { DeviceList(it.first, it.second) }
-        PifChannel.DAIFUKU_BETA -> DeviceList(fetchAvailableDaifukuDevices(), null)
+        PifChannel.COMMUNITY_GITHUB -> DeviceList(fetchAvailableCommunityDevices(), null)
     }
 
     fun buildConfig(device: PifDevice, channel: PifChannel, apiKey: String?): PifFetchResult =
         when (channel) {
             PifChannel.LATEST_RELEASE -> buildPifFromDevice(device)
             PifChannel.CANARY -> buildCanaryPifFromDevice(device, apiKey ?: "")
-            PifChannel.DAIFUKU_BETA -> buildDaifukuPifFromDevice(device)
+            PifChannel.COMMUNITY_GITHUB -> buildCommunityPifFromDevice(device)
         }
 
     // ---- Latest release (beta OTA) ---------------------------------------------------------
@@ -394,7 +408,7 @@ object PifFetcher {
         }
     }
 
-    // ---- Daifuku Beta (GitHub: Vagelis1608/get_the_canary_miner) ---------------------------
+    // ---- Community (GitHub: Vagelis1608/get_the_canary_miner/betas/*) ----------------------
 
     private fun fetchUrlText(url: String, githubApi: Boolean = false): String {
         val conn = URL(url).openConnection().apply {
@@ -410,7 +424,7 @@ object PifFetcher {
         }
     }
 
-    private fun resolveDaifukuCodename(rawName: String): String {
+    private fun resolveCommunityCodename(rawName: String): String {
         val lower = rawName.lowercase()
         val stripped = lower
             .removePrefix("custom.pif.")
@@ -430,30 +444,75 @@ object PifFetcher {
         return stripped
     }
 
-    private fun fetchAvailableDaifukuDevices(): List<PifDevice> {
+    /**
+     * Lists the newest beta tracks under `betas/` (newest alphabetical codename first, e.g.
+     * `daifuku`, `cinnamonbun`, or future Android beta codenames). Limits probing to the
+     * newest 2 tracks so we always pick the freshest build across active tracks without
+     * wasting requests on obsolete tracks.
+     */
+    private fun discoverCommunityTracks(): List<String> {
         try {
-            val json = fetchUrlText(DAIFUKU_CONTENTS_URL, githubApi = true)
-            val arr = JSONArray(json)
-            val devices = mutableListOf<PifDevice>()
-            val seen = mutableSetOf<String>()
+            val arr = JSONArray(fetchUrlText(COMMUNITY_BETAS_URL, githubApi = true))
+            val dirs = mutableListOf<String>()
             for (i in 0 until arr.length()) {
                 val item = arr.optJSONObject(i) ?: continue
-                val type = item.optString("type")
-                val name = item.optString("name")
-                if (name.isEmpty()) continue
-                if (type == "file" && !name.endsWith(".prop", ignoreCase = true)
-                    && !name.endsWith(".json", ignoreCase = true)) {
-                    continue
+                if (item.optString("type") == "dir") {
+                    val name = item.optString("name").trim()
+                    if (name.isNotEmpty() && !name.startsWith(".")) {
+                        dirs.add(name)
+                    }
                 }
-                val device = resolveDaifukuCodename(name)
-                if (device.isEmpty() || !seen.add(device)) continue
-                val sourceUrl = if (type == "file") item.optString("download_url") else item.optString("url")
-                val model = DEVICE_MODEL_MAP[device] ?: device
-                devices.add(PifDevice(product = "${device}_beta", device = device, model = model, otaUrl = sourceUrl))
             }
-            if (devices.isNotEmpty()) return devices
+            if (dirs.isNotEmpty()) {
+                return dirs.sortedDescending().take(2)
+            }
         } catch (e: Exception) {
-            Log.w(TAG, "Daifuku GitHub API listing failed, falling back to raw URLs: ${e.message}")
+            Log.w(TAG, "Community GitHub tracks listing failed, using fallback: ${e.message}")
+        }
+        return FALLBACK_COMMUNITY_TRACKS
+    }
+
+    private fun fetchAvailableCommunityDevices(): List<PifDevice> {
+        val tracks = discoverCommunityTracks()
+        val deviceUrls = LinkedHashMap<String, MutableList<String>>()
+        for (track in tracks) {
+            try {
+                val arr = JSONArray(fetchUrlText("$COMMUNITY_BETAS_URL/$track", githubApi = true))
+                for (i in 0 until arr.length()) {
+                    val item = arr.optJSONObject(i) ?: continue
+                    val type = item.optString("type")
+                    val name = item.optString("name")
+                    if (name.isEmpty()) continue
+                    if (type == "file" && !name.endsWith(".prop", ignoreCase = true)
+                        && !name.endsWith(".json", ignoreCase = true)) {
+                        continue
+                    }
+                    val device = resolveCommunityCodename(name)
+                    if (device.isEmpty()) continue
+                    val sourceUrl = if (type == "file") {
+                        item.optString("download_url")
+                            .ifEmpty { "$COMMUNITY_RAW_BETAS_BASE/$track/$name" }
+                    } else {
+                        item.optString("url")
+                    }
+                    if (sourceUrl.isNotEmpty()) {
+                        deviceUrls.getOrPut(device) { mutableListOf() }.add(sourceUrl)
+                    }
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Community GitHub track '$track' listing failed: ${e.message}")
+            }
+        }
+        if (deviceUrls.isNotEmpty()) {
+            return deviceUrls.entries.map { (device, urls) ->
+                val model = DEVICE_MODEL_MAP[device] ?: device
+                PifDevice(
+                    product = "${device}_beta",
+                    device = device,
+                    model = model,
+                    otaUrl = urls.joinToString("|"),
+                )
+            }
         }
         // Fallback when GitHub API is rate-limited: expose known Pixel devices via raw URL probing.
         return DEVICE_MODEL_MAP.entries.map { (device, model) ->
@@ -461,66 +520,100 @@ object PifFetcher {
         }
     }
 
-    private fun resolveDaifukuRawText(pifDevice: PifDevice): String {
-        val url = pifDevice.otaUrl
-        if (url.isNotEmpty()) {
-            if (url.contains(GITHUB_API_HOST)) {
-                val arr = JSONArray(fetchUrlText(url, githubApi = true))
-                var bestDownloadUrl: String? = null
-                for (i in 0 until arr.length()) {
-                    val entry = arr.optJSONObject(i) ?: continue
-                    if (entry.optString("type") != "file") continue
-                    val fname = entry.optString("name")
-                    val dl = entry.optString("download_url")
-                    if (dl.isEmpty()) continue
-                    if (fname.endsWith(".prop", ignoreCase = true)) {
-                        bestDownloadUrl = dl
-                        break
-                    }
-                    if (fname.endsWith(".json", ignoreCase = true) && bestDownloadUrl == null) {
-                        bestDownloadUrl = dl
-                    }
-                }
-                if (!bestDownloadUrl.isNullOrEmpty()) {
-                    return fetchUrlText(bestDownloadUrl)
-                }
-            } else {
-                return fetchUrlText(url)
-            }
-        }
-        val d = pifDevice.device
-        val candidates = listOf(
-            "$DAIFUKU_RAW_BASE_URL/$d.pif.prop",
-            "$DAIFUKU_RAW_BASE_URL/$d.prop",
-            "$DAIFUKU_RAW_BASE_URL/${d}_beta.prop",
-            "$DAIFUKU_RAW_BASE_URL/custom.pif.$d.prop",
-            "$DAIFUKU_RAW_BASE_URL/$d/custom.pif.prop",
-            "$DAIFUKU_RAW_BASE_URL/$d/pif.prop",
-            "$DAIFUKU_RAW_BASE_URL/$d.json",
-            "$DAIFUKU_RAW_BASE_URL/$d/pif.json",
-        )
-        var lastError: Exception? = null
-        for (candidate in candidates) {
-            try {
-                return fetchUrlText(candidate)
-            } catch (e: Exception) {
-                lastError = e
-            }
-        }
-        throw lastError ?: IllegalStateException("No Daifuku profile found for $d")
+    private fun communityFreshnessKey(raw: String): String {
+        val released = RELEASED_DATE_REGEX.find(raw)?.groupValues?.getOrNull(1) ?: "0000-00-00"
+        val patch = PATCH_DATE_REGEX.find(raw)?.groupValues?.getOrNull(1) ?: "0000-00-00"
+        val incremental = INCREMENTAL_REGEX.find(raw)?.groupValues?.getOrNull(1)
+            ?.padStart(12, '0') ?: "000000000000"
+        return "$released|$patch|$incremental"
     }
 
-    private fun buildDaifukuPifFromDevice(pifDevice: PifDevice): PifFetchResult {
+    private fun fetchCommunitySingleSource(url: String): String {
+        if (url.contains(GITHUB_API_HOST)) {
+            val arr = JSONArray(fetchUrlText(url, githubApi = true))
+            var bestDownloadUrl: String? = null
+            for (i in 0 until arr.length()) {
+                val entry = arr.optJSONObject(i) ?: continue
+                if (entry.optString("type") != "file") continue
+                val fname = entry.optString("name")
+                val dl = entry.optString("download_url")
+                if (dl.isEmpty()) continue
+                if (fname.endsWith(".prop", ignoreCase = true)) {
+                    bestDownloadUrl = dl
+                    break
+                }
+                if (fname.endsWith(".json", ignoreCase = true) && bestDownloadUrl == null) {
+                    bestDownloadUrl = dl
+                }
+            }
+            if (!bestDownloadUrl.isNullOrEmpty()) {
+                return fetchUrlText(bestDownloadUrl)
+            }
+        }
+        return fetchUrlText(url)
+    }
+
+    private fun resolveCommunityRawText(pifDevice: PifDevice): String {
+        val explicitUrls = pifDevice.otaUrl.split("|").map { it.trim() }.filter { it.isNotEmpty() }
+        val candidateGroups: List<List<String>> = if (explicitUrls.isNotEmpty()) {
+            explicitUrls.map { listOf(it) }
+        } else {
+            val d = pifDevice.device
+            val tracks = discoverCommunityTracks()
+            tracks.map { track ->
+                val base = "$COMMUNITY_RAW_BETAS_BASE/$track"
+                listOf(
+                    "$base/$d.pif.prop",
+                    "$base/$d.prop",
+                    "$base/${d}_beta.prop",
+                    "$base/custom.pif.$d.prop",
+                    "$base/$d/custom.pif.prop",
+                    "$base/$d/pif.prop",
+                    "$base/$d.json",
+                    "$base/$d/pif.json",
+                )
+            }
+        }
+
+        var bestRaw: String? = null
+        var bestKey = ""
+        var lastError: Exception? = null
+        for (group in candidateGroups) {
+            var groupRaw: String? = null
+            for (url in group) {
+                try {
+                    val text = fetchCommunitySingleSource(url).trim()
+                    if (text.isNotEmpty()) {
+                        groupRaw = text
+                        break
+                    }
+                } catch (e: Exception) {
+                    lastError = e
+                }
+            }
+            if (groupRaw != null) {
+                val key = communityFreshnessKey(groupRaw)
+                if (bestRaw == null || key > bestKey) {
+                    bestRaw = groupRaw
+                    bestKey = key
+                }
+            }
+        }
+        return bestRaw ?: throw (lastError
+            ?: IllegalStateException("No Community GitHub profile found for ${pifDevice.device}"))
+    }
+
+    private fun buildCommunityPifFromDevice(pifDevice: PifDevice): PifFetchResult {
         return try {
-            val raw = resolveDaifukuRawText(pifDevice).trim()
+            val raw = resolveCommunityRawText(pifDevice).trim()
             if (raw.isEmpty()) {
-                return PifFetchResult.Error("Empty Daifuku profile for ${pifDevice.model}")
+                return PifFetchResult.Error("Empty Community profile for ${pifDevice.model}")
             }
             if (raw.startsWith("{")) {
                 val json = JSONObject(raw)
                 val fingerprint = json.optString("FINGERPRINT")
                 if (fingerprint.isEmpty()) {
-                    return PifFetchResult.Error("Missing FINGERPRINT in Daifuku JSON")
+                    return PifFetchResult.Error("Missing FINGERPRINT in Community JSON")
                 }
                 val device = json.optString("DEVICE").ifEmpty { pifDevice.device }
                 val model = json.optString("MODEL").ifEmpty { pifDevice.model }
@@ -546,7 +639,7 @@ object PifFetcher {
             }
 
             val fingerprint = props["FINGERPRINT"] ?: props["ro.build.fingerprint"]
-                ?: return PifFetchResult.Error("Missing FINGERPRINT in Daifuku prop")
+                ?: return PifFetchResult.Error("Missing FINGERPRINT in Community prop")
             val fpParts = fingerprint.split("/")
             val brand = props["BRAND"] ?: fpParts.getOrNull(0) ?: "google"
             val product = props["PRODUCT"] ?: props["ro.product.name"] ?: fpParts.getOrNull(1) ?: pifDevice.product
@@ -578,7 +671,7 @@ object PifFetcher {
             }
             PifFetchResult.Success(model, pifJson)
         } catch (e: Exception) {
-            PifFetchResult.Error("Daifuku fetch failed for ${pifDevice.model}: ${e.message}")
+            PifFetchResult.Error("Community fetch failed for ${pifDevice.model}: ${e.message}")
         }
     }
 }

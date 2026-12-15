@@ -114,12 +114,12 @@ public class PlayIntegritySettings extends AttestationSettings {
         final PifFetcher.PifChannel[] channels = {
                 PifFetcher.PifChannel.LATEST_RELEASE,
                 PifFetcher.PifChannel.CANARY,
-                PifFetcher.PifChannel.DAIFUKU_BETA
+                PifFetcher.PifChannel.COMMUNITY_GITHUB
         };
         final CharSequence[] labels = {
                 getString(R.string.oa_pif_channel_beta),
                 getString(R.string.oa_pif_channel_canary),
-                getString(R.string.oa_pif_channel_daifuku)
+                getString(R.string.oa_pif_channel_community)
         };
         showDialog(new AlertDialog.Builder(getActivity())
                 .setTitle(R.string.oa_pif_select_channel)

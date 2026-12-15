@@ -214,7 +214,7 @@ private val SEARCH_CATALOG = listOf(
     ),
     SearchDestination(
         R.string.oa_pif_title, R.string.cr_revamp_hero_integrity_title,
-        "play integrity fix pif fingerprint daifuku beta auto refresh json",
+        "play integrity fix pif fingerprint community github cinnamonbun daifuku beta auto refresh json",
         R.drawable.ic_revamp_shield_check, ExpressivePalette.BadgeTone.BLUE,
         fragmentClass = "com.crdroid.settings.fragments.misc.PlayIntegritySettings",
     ),

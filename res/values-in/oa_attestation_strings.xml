@@ -73,7 +73,7 @@
     <string name="oa_pif_select_device">Pilih perangkat Pixel</string>
     <string name="oa_pif_channel_beta">Beta (Google)</string>
     <string name="oa_pif_channel_canary">Canary (Google)</string>
-    <string name="oa_pif_channel_daifuku">Daifuku Beta (GitHub)</string>
+    <string name="oa_pif_channel_community">Community (GitHub)</string>
     <string name="oa_pif_device_auto">Otomatis (Disarankan)</string>
     <string name="oa_gp_active_json">JSON props game aktif</string>
     <string name="oa_gp_config_count">%1$d aplikasi dikonfigurasi</string>
