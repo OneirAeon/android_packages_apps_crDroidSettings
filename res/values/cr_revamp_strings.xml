@@ -81,4 +81,8 @@
     <string name="cr_revamp_ui_cat_theme">Themes &amp; Monet</string>
     <string name="cr_revamp_ui_cat_icons">Icons &amp; Fonts</string>
     <string name="cr_revamp_ui_cat_display">Display &amp; Animations</string>
+
+    <!-- Disable FLAG_SECURE -->
+    <string name="disable_secure_windows_title">Ignore window secure flags</string>
+    <string name="disable_secure_windows_summary">Allow screenshots and screen recording in apps that set FLAG_SECURE</string>
 </resources>

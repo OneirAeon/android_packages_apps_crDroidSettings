@@ -86,6 +86,14 @@
             android:summary="@string/disable_flash_sms_summary"
             android:defaultValue="false" />
 
+        <!-- Ignore window secure flags -->
+        <com.crdroid.settings.preferences.SecureSettingSwitchPreference
+            android:key="disable_secure_windows"
+            android:icon="@drawable/ic_privacy_shield_24dp"
+            android:title="@string/disable_secure_windows_title"
+            android:summary="@string/disable_secure_windows_summary"
+            android:defaultValue="false" />
+
     </PreferenceCategory>
 
     <PreferenceCategory

@@ -81,4 +81,8 @@
     <string name="cr_revamp_ui_cat_theme">Tema &amp; Monet</string>
     <string name="cr_revamp_ui_cat_icons">Ikon &amp; Font</string>
     <string name="cr_revamp_ui_cat_display">Tampilan &amp; Animasi</string>
+
+    <!-- Disable FLAG_SECURE -->
+    <string name="disable_secure_windows_title">Abaikan flag layar aman</string>
+    <string name="disable_secure_windows_summary">Izinkan tangkapan layar dan rekam layar di aplikasi dengan FLAG_SECURE</string>
 </resources>
