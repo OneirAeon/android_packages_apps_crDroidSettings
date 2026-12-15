@@ -408,6 +408,111 @@ object PifFetcher {
         }
     }
 
+    private val PIF_BOOLEAN_FLAGS = setOf(
+        "spoofBuild", "spoofProps", "spoofProvider", "spoofSignature",
+        "spoofVendingBuild", "spoofVendingSdk", "DEBUG",
+    )
+
+    /**
+     * Accepts either a standard PIF JSON document or a `.prop` file (e.g. `custom.pif.prop`,
+     * Osm0sis PlayIntegrityFork `.prop`, or Vagelis1608 `.pif.prop`) and returns canonical JSON
+     * accepted by `AttestationConfigService`.
+     */
+    fun normalizeImportedPif(raw: String): String {
+        val cleaned = raw.removePrefix("\uFEFF").trim()
+        if (cleaned.isEmpty() || cleaned.startsWith("{")) {
+            return cleaned
+        }
+
+        val props = LinkedHashMap<String, String>()
+        for (line in cleaned.lineSequence()) {
+            val trimmed = line.trim()
+            if (trimmed.isEmpty() || trimmed.startsWith("#") || trimmed.startsWith("//")) {
+                continue
+            }
+            val eq = trimmed.indexOf('=')
+            if (eq <= 0) continue
+            val key = trimmed.substring(0, eq).trim()
+            var value = trimmed.substring(eq + 1).trim()
+            if (value.length >= 2 && (
+                    (value.startsWith("\"") && value.endsWith("\"")) ||
+                    (value.startsWith("'") && value.endsWith("'"))
+                )) {
+                value = value.substring(1, value.length - 1)
+            }
+            if (key.isNotEmpty() && value.isNotEmpty()) {
+                props[key] = value
+            }
+        }
+
+        if (props.isEmpty()) {
+            throw IllegalArgumentException("Invalid PIF JSON or prop profile")
+        }
+
+        val fingerprint = props["FINGERPRINT"] ?: props["ro.build.fingerprint"]
+        val hasIdentity = !fingerprint.isNullOrEmpty()
+            || !props["MODEL"].isNullOrEmpty()
+            || !props["DEVICE"].isNullOrEmpty()
+            || !props["ro.product.device"].isNullOrEmpty()
+        if (!hasIdentity) {
+            throw IllegalArgumentException("Missing FINGERPRINT or device fields in PIF prop")
+        }
+
+        val json = JSONObject()
+        for ((rawKey, value) in props) {
+            val key = if (rawKey == "spoofVendingFinger" && !props.containsKey("spoofVendingBuild")) {
+                "spoofVendingBuild"
+            } else {
+                rawKey
+            }
+            if (key in PIF_BOOLEAN_FLAGS) {
+                json.put(key, value == "1" || value.equals("true", ignoreCase = true))
+            } else {
+                json.put(key, value)
+            }
+        }
+
+        if (!fingerprint.isNullOrEmpty()) {
+            if (!json.has("FINGERPRINT")) json.put("FINGERPRINT", fingerprint)
+            val fpParts = fingerprint.split("/", ":")
+            val fpKeys = arrayOf(
+                "BRAND", "PRODUCT", "DEVICE", "RELEASE", "ID", "INCREMENTAL", "TYPE", "TAGS"
+            )
+            for (i in fpKeys.indices) {
+                val part = fpParts.getOrNull(i)
+                if (!part.isNullOrEmpty() && !json.has(fpKeys[i])) {
+                    json.put(fpKeys[i], part)
+                }
+            }
+        }
+
+        if (!json.has("SECURITY_PATCH")) {
+            props["ro.build.version.security_patch"]?.let { json.put("SECURITY_PATCH", it) }
+        }
+        if (!json.has("DEVICE_INITIAL_SDK_INT")) {
+            val sdk = props["FIRST_API_LEVEL"]
+                ?: props["*api_level"]
+                ?: props["ro.product.first_api_level"]
+                ?: props["ro.board.first_api_level"]
+                ?: json.optString("DEVICE").takeIf { it.isNotEmpty() }?.let { initialSdkIntFor(it) }
+            if (!sdk.isNullOrEmpty()) {
+                json.put("DEVICE_INITIAL_SDK_INT", sdk)
+            }
+        }
+        if (!json.has("MANUFACTURER")) {
+            val brand = json.optString("BRAND")
+            if (brand.equals("google", ignoreCase = true)) {
+                json.put("MANUFACTURER", "Google")
+            }
+        }
+        if (!json.has("MODEL")) {
+            val dev = json.optString("DEVICE")
+            DEVICE_MODEL_MAP[dev]?.let { json.put("MODEL", it) }
+        }
+
+        return json.toString()
+    }
+
     // ---- Community (GitHub: Vagelis1608/get_the_canary_miner/betas/*) ----------------------
 
     private fun fetchUrlText(url: String, githubApi: Boolean = false): String {

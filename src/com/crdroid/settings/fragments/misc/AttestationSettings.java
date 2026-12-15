@@ -84,6 +84,10 @@ public abstract class AttestationSettings extends ExpressivePreferenceFragment {
         return MetricsProto.MetricsEvent.CRDROID_SETTINGS;
     }
 
+    protected String transformInput(String kind, String value) {
+        return value;
+    }
+
     protected void onEnableToggle(boolean enabled) {
         save(enableKey(), enabled ? "1" : "0");
     }
@@ -146,7 +150,8 @@ public abstract class AttestationSettings extends ExpressivePreferenceFragment {
                         if (mBusy || mDestroyed) return;
                         input.setEnabled(false);
                         editor.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
-                        work(() -> ActivityManager.getService().setAttestationConfig(kind, value),
+                        work(() -> ActivityManager.getService().setAttestationConfig(
+                                        kind, transformInput(kind, value)),
                                 true, () -> {
                                     input.setText("");
                                     editor.dismiss();
@@ -214,7 +219,8 @@ public abstract class AttestationSettings extends ExpressivePreferenceFragment {
                     value = AttestationFile.read(input, limit);
                 }
                 if (value.trim().isEmpty()) throw new IllegalArgumentException("Empty import");
-                ActivityManager.getService().setAttestationConfig(kind, value);
+                ActivityManager.getService().setAttestationConfig(
+                        kind, transformInput(kind, value));
             }, true);
         }
     }

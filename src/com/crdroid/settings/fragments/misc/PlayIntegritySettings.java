@@ -29,6 +29,14 @@ public class PlayIntegritySettings extends AttestationSettings {
     @Override protected String enableKey() { return "pif_enabled"; }
 
     @Override
+    protected String transformInput(String kind, String value) {
+        if ("pif_config".equals(kind)) {
+            return PifFetcher.INSTANCE.normalizeImportedPif(value);
+        }
+        return value;
+    }
+
+    @Override
     protected void onEnableToggle(boolean enabled) {
         if (enabled && mConfig.getString("pif_config", "").isEmpty()) {
             fetchFromServer();

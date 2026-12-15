@@ -14,8 +14,8 @@
     <string name="oa_pif_notice">The legacy PI toggle and automatic updater have been retired. PIF starts disabled; import a profile and enable it manually. No profile is fetched automatically and no integrity verdict is guaranteed. Changes restart Google Play services or Play Store processes.</string>
     <string name="oa_pif_profile">Imported profile</string>
     <string name="oa_pif_profile_present">Profile imported</string>
-    <string name="oa_pif_import">Import JSON profile</string>
-    <string name="oa_pif_edit">Edit JSON profile</string>
+    <string name="oa_pif_import">Import JSON / prop profile</string>
+    <string name="oa_pif_edit">Edit profile (JSON / prop)</string>
     <string name="oa_pif_delete">Delete profile</string>
     <string name="oa_pif_delete_confirm">Delete the saved profile and disable PIF? Affected app processes will restart.</string>
     <string name="oa_pif_advanced">Advanced profile flags</string>

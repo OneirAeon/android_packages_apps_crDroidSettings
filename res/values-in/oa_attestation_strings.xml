@@ -14,8 +14,8 @@
     <string name="oa_pif_notice">Toggle PI lama dan pembaru otomatis telah dihentikan. PIF awalnya nonaktif; impor profil dan aktifkan secara manual. Tidak ada pengambilan profil otomatis atau jaminan verdict integritas. Perubahan memulai ulang proses Layanan Google Play atau Play Store.</string>
     <string name="oa_pif_profile">Profil impor</string>
     <string name="oa_pif_profile_present">Profil telah diimpor</string>
-    <string name="oa_pif_import">Impor profil JSON</string>
-    <string name="oa_pif_edit">Edit profil JSON</string>
+    <string name="oa_pif_import">Impor profil JSON / prop</string>
+    <string name="oa_pif_edit">Edit profil (JSON / prop)</string>
     <string name="oa_pif_delete">Hapus profil</string>
     <string name="oa_pif_delete_confirm">Hapus profil tersimpan dan nonaktifkan PIF? Proses aplikasi terkait akan dimulai ulang.</string>
     <string name="oa_pif_advanced">Flag profil lanjutan</string>
