@@ -51,8 +51,6 @@ import com.android.settingslib.widget.FooterPreference;
 import com.android.settingslib.widget.IllustrationPreference;
 import com.android.settingslib.widget.TopIntroPreference;
 
-import java.util.WeakHashMap;
-
 /**
  * Material 3 Expressive base fragment for crDroidSettings pages.
  * Renders contiguous preference groups as adaptive Light/Dark segmented cards
@@ -314,7 +312,7 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
         private final int mItemGap;
         private final int mGroupTop;
         private final int mGroupBottom;
-        private final WeakHashMap<View, Integer> mAppliedShapes = new WeakHashMap<>();
+        private final int mCategoryAccentColor;
 
         ExpressiveSegmentedCardDecoration(Context ctx) {
             mContext = ctx;
@@ -323,6 +321,7 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
             mItemGap = Math.round(2f * density);
             mGroupTop = Math.round(4f * density);
             mGroupBottom = Math.round(10f * density);
+            mCategoryAccentColor = ExpressivePalette.primaryAccent(ctx);
         }
 
         @Nullable
@@ -343,22 +342,28 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
 
         void applyCardBackground(RecyclerView parent, View child, int pos) {
             Preference cur = getPreference(parent, pos);
-            Integer prevKey = mAppliedShapes.get(child);
+            Drawable currentBg = child.getBackground();
             if (!isCardItem(cur)) {
-                if (prevKey != null && prevKey >= 0) {
+                if (currentBg instanceof ExpressivePalette.ExpressiveCardDrawable) {
                     child.setBackground(null);
                 }
-                mAppliedShapes.put(child, -1);
+                if (cur instanceof PreferenceCategory) {
+                    TextView title = child.findViewById(android.R.id.title);
+                    if (title != null && title.getCurrentTextColor() != mCategoryAccentColor) {
+                        title.setTextColor(mCategoryAccentColor);
+                    }
+                }
                 return;
             }
 
             boolean hasPrev = sameGroup(cur, getPreference(parent, pos - 1));
             boolean hasNext = sameGroup(cur, getPreference(parent, pos + 1));
             int shapeKey = (hasPrev ? 1 : 0) | (hasNext ? 2 : 0);
-            if (prevKey == null || prevKey != shapeKey) {
+            if (!(currentBg instanceof ExpressivePalette.ExpressiveCardDrawable)
+                    || ((ExpressivePalette.ExpressiveCardDrawable) currentBg).getShapeKey()
+                            != shapeKey) {
                 child.setBackground(
                         ExpressivePalette.createSegmentedCardBackground(mContext, hasPrev, hasNext));
-                mAppliedShapes.put(child, shapeKey);
             }
         }
 

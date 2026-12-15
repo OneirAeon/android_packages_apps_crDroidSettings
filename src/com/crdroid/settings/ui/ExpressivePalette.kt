@@ -43,7 +43,6 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
-import java.util.WeakHashMap
 
 /**
  * Shared Material 3 Expressive adaptive color tokens (Light + Dark + Monet Dynamic Color)
@@ -250,18 +249,32 @@ object ExpressivePalette {
         )
     }
 
+    class ExpressiveCardDrawable(
+        val shapeKey: Int,
+        color: ColorStateList,
+        content: Drawable?,
+        mask: Drawable?,
+    ) : RippleDrawable(color, content, mask)
+
+    class ExpressiveSelectableCardDrawable(
+        color: ColorStateList,
+        content: Drawable?,
+        mask: Drawable?,
+    ) : RippleDrawable(color, content, mask)
+
     @JvmStatic
     fun createSegmentedCardBackground(
         ctx: Context,
         hasPrev: Boolean,
         hasNext: Boolean,
-    ): Drawable {
+    ): ExpressiveCardDrawable {
         val density = ctx.resources.displayMetrics.density
         val outerR = 20f * density
         val innerR = 4f * density
         val topR = if (hasPrev) innerR else outerR
         val botR = if (hasNext) innerR else outerR
         val radii = floatArrayOf(topR, topR, topR, topR, botR, botR, botR, botR)
+        val shapeKey = (if (hasPrev) 1 else 0) or (if (hasNext) 2 else 0)
 
         val content = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
@@ -273,7 +286,12 @@ object ExpressivePalette {
             setColor(AndroidColor.WHITE)
             cornerRadii = radii
         }
-        return RippleDrawable(ColorStateList.valueOf(rippleColor(ctx)), content, mask)
+        return ExpressiveCardDrawable(
+            shapeKey,
+            ColorStateList.valueOf(rippleColor(ctx)),
+            content,
+            mask,
+        )
     }
 
     @JvmStatic
@@ -287,7 +305,10 @@ object ExpressivePalette {
     }
 
     @JvmStatic
-    fun createSelectableCardBackground(ctx: Context, radiusDp: Float = 20f): Drawable {
+    fun createSelectableCardBackground(
+        ctx: Context,
+        radiusDp: Float = 20f,
+    ): ExpressiveSelectableCardDrawable {
         val density = ctx.resources.displayMetrics.density
         val radiusPx = radiusDp * density
         val strokePx = (2f * density).roundToInt().coerceAtLeast(1)
@@ -313,7 +334,11 @@ object ExpressivePalette {
             setColor(AndroidColor.WHITE)
             cornerRadius = radiusPx
         }
-        return RippleDrawable(ColorStateList.valueOf(rippleColor(ctx)), states, mask)
+        return ExpressiveSelectableCardDrawable(
+            ColorStateList.valueOf(rippleColor(ctx)),
+            states,
+            mask,
+        )
     }
 
     @JvmStatic
@@ -341,8 +366,6 @@ object ExpressivePalette {
         view.requestApplyInsets()
     }
 
-    private val PICKER_CARD_TAG = Any()
-
     @JvmStatic
     fun stylePickerPage(root: View, recyclerView: RecyclerView) {
         val ctx = root.context
@@ -353,9 +376,8 @@ object ExpressivePalette {
         recyclerView.addOnChildAttachStateChangeListener(
             object : RecyclerView.OnChildAttachStateChangeListener {
                 override fun onChildViewAttachedToWindow(view: View) {
-                    if (view.tag !== PICKER_CARD_TAG) {
+                    if (view.background !is ExpressiveSelectableCardDrawable) {
                         view.background = createSelectableCardBackground(ctx, 20f)
-                        view.tag = PICKER_CARD_TAG
                     }
                 }
 
@@ -377,7 +399,6 @@ object ExpressivePalette {
         val gap = (2f * density).roundToInt()
         val topPad = (4f * density).roundToInt()
         val botPad = (10f * density).roundToInt()
-        val appliedShapes = WeakHashMap<View, Int>()
 
         fun applyShape(parent: RecyclerView, child: View, pos: Int) {
             val count = parent.adapter?.itemCount ?: 0
@@ -385,9 +406,9 @@ object ExpressivePalette {
             val hasPrev = pos > 0
             val hasNext = pos < count - 1
             val key = (if (hasPrev) 1 else 0) or (if (hasNext) 2 else 0)
-            if (appliedShapes[child] != key) {
+            val currentBg = child.background
+            if (currentBg !is ExpressiveCardDrawable || currentBg.shapeKey != key) {
                 child.background = createSegmentedCardBackground(ctx, hasPrev, hasNext)
-                appliedShapes[child] = key
             }
         }
 
