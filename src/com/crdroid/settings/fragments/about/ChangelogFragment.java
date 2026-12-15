@@ -45,6 +45,7 @@ import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 
 import com.android.internal.logging.nano.MetricsProto;
+import com.crdroid.settings.ui.ExpressivePalette;
 
 public class ChangelogFragment extends PreferenceFragment {
 
@@ -62,7 +63,19 @@ public class ChangelogFragment extends PreferenceFragment {
     public void onViewCreated(final View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        android.content.Context ctx = view.getContext();
+        view.setBackgroundColor(ExpressivePalette.pageBackground(ctx));
+        View scroll = view.findViewById(R.id.changelog_scroll);
+        if (scroll != null) {
+            ExpressivePalette.applyBottomNavInsetPadding(scroll, 0f, 0f, 0f, 20f);
+        }
+        View card = view.findViewById(R.id.changelog_card);
+        if (card != null) {
+            card.setBackground(ExpressivePalette.createRoundedCardBackground(ctx, 20f));
+        }
+
         textView = view.findViewById(R.id.changelog_text);
+        textView.setTextColor(ExpressivePalette.onSurface(ctx));
 
         InputStreamReader inputReader = null;
         String text = null;
@@ -94,10 +107,7 @@ public class ChangelogFragment extends PreferenceFragment {
         }
 
         SpannableStringBuilder sb = new SpannableStringBuilder(data);
-        Resources.Theme theme = getContext().getTheme();
-        TypedValue typedValue = new TypedValue();
-        theme.resolveAttribute(android.R.attr.colorAccent, typedValue, true);
-        final int color = getContext().getColor(typedValue.resourceId);
+        final int color = ExpressivePalette.primaryAccent(ctx);
 
         Matcher m = date.matcher(data);
         while (m.find()){

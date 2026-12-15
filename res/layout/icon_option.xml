@@ -15,19 +15,20 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="10dp"
+    android:layout_margin="6dp"
+    android:paddingHorizontal="10dp"
+    android:paddingVertical="14dp"
     android:gravity="center"
+    android:clickable="true"
+    android:focusable="true"
     android:orientation="vertical">
 
         <LinearLayout
-            android:layout_width="100dp"
-            android:layout_height="100dp"
-            android:layout_centerInParent="true"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingHorizontal="5dp"
-            android:paddingVertical="5dp"
-            android:background="@drawable/option_border_custom">
+            android:padding="4dp">
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -37,18 +38,20 @@
 
                 <ImageView
                     android:id="@+id/image1"
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_margin="3dp"
                     android:background="@drawable/icon_background"
-                    android:backgroundTint="?android:attr/textColorSecondary"
+                    android:backgroundTint="?android:attr/textColorPrimary"
                     android:tint="?android:attr/textColorPrimary" />
 
                 <ImageView
                     android:id="@+id/image2"
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_margin="3dp"
                     android:background="@drawable/icon_background"
-                    android:backgroundTint="?android:attr/textColorSecondary"
+                    android:backgroundTint="?android:attr/textColorPrimary"
                     android:tint="?android:attr/textColorPrimary" />
 
             </LinearLayout>
@@ -61,19 +64,21 @@
 
                 <ImageView
                     android:id="@+id/image3"
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_margin="3dp"
                     android:background="@drawable/icon_background"
-                    android:backgroundTint="?android:attr/textColorSecondary"
+                    android:backgroundTint="?android:attr/textColorPrimary"
                     android:tint="?android:attr/textColorPrimary" />
 
                 <ImageView
                     android:id="@+id/image4"
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_margin="3dp"
                     android:background="@drawable/icon_background"
-                    android:backgroundTint="?android:attr/textColorSecondary"
-                    android:tint="?android:attr/textColorSecondary" />
+                    android:backgroundTint="?android:attr/textColorPrimary"
+                    android:tint="?android:attr/textColorPrimary" />
 
             </LinearLayout>
 
@@ -83,6 +88,11 @@
         android:id="@+id/option_label"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:gravity="center_horizontal"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textSize="13sp"
+        android:textColor="?android:attr/textColorPrimary"
         android:textAppearance="@style/OptionTitleTextAppearance"/>
 </LinearLayout>

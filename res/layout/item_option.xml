@@ -17,22 +17,25 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="7dp"
-    android:layout_gravity="center"
+    android:layout_margin="6dp"
+    android:paddingHorizontal="10dp"
+    android:paddingVertical="14dp"
+    android:gravity="center"
+    android:clickable="true"
+    android:focusable="true"
     android:orientation="vertical">
 
     <FrameLayout
         android:id="@+id/option_tile"
-        android:layout_width="100dp"
-        android:layout_height="100dp"
+        android:layout_width="68dp"
+        android:layout_height="68dp"
         android:layout_gravity="center_horizontal"
-        android:paddingHorizontal="10dp"
-        android:paddingVertical="10dp"
-        android:background="@drawable/option_border_custom">
+        android:padding="6dp">
         <ImageView
             android:id="@+id/option_thumbnail"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"/>
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"/>
 
     </FrameLayout>
 
@@ -40,6 +43,11 @@
         android:id="@+id/option_label"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:gravity="center_horizontal"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:textSize="13sp"
+        android:textColor="?android:attr/textColorPrimary"
         android:textAppearance="@style/OptionTitleTextAppearance"/>
 </LinearLayout>

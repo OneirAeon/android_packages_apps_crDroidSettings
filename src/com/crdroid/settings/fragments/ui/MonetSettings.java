@@ -30,13 +30,13 @@ import androidx.preference.PreferenceScreen;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.internal.logging.nano.MetricsProto;
-import com.android.settings.dashboard.DashboardFragment;
 import com.android.settings.R;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
 
 import com.crdroid.settings.preferences.colorpicker.ColorPickerPreference;
 import com.crdroid.settings.preferences.CustomSeekBarPreference;
+import com.crdroid.settings.ui.ExpressivePreferenceFragment;
 
 import java.lang.CharSequence;
 
@@ -46,7 +46,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 @SearchIndexable
-public class MonetSettings extends DashboardFragment implements
+public class MonetSettings extends ExpressivePreferenceFragment implements
         OnPreferenceChangeListener {
 
     private static final String TAG = "MonetSettings";
@@ -103,13 +103,9 @@ public class MonetSettings extends DashboardFragment implements
     private SharedPreferences mSharedPreferences;
 
     @Override
-    protected int getPreferenceScreenResId() {
-        return R.xml.monet_engine;
-    }
-
-    @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        addPreferencesFromResource(R.xml.monet_engine);
 
         mThemeStylePref = findPreference(PREF_THEME_STYLE);
         mColorSourcePref = findPreference(PREF_COLOR_SOURCE);
@@ -408,11 +404,6 @@ public class MonetSettings extends DashboardFragment implements
     @Override
     public int getMetricsCategory() {
         return MetricsProto.MetricsEvent.CRDROID_SETTINGS;
-    }
-
-    @Override
-    protected String getLogTag() {
-        return TAG;
     }
 
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =

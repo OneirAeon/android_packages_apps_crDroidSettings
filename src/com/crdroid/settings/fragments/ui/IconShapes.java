@@ -57,6 +57,7 @@ import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.Indexable;
 import com.android.settings.SettingsPreferenceFragment;
 import com.android.settingslib.Utils;
+import com.crdroid.settings.ui.ExpressivePalette;
 
 import com.bumptech.glide.Glide;
 
@@ -98,6 +99,7 @@ public class IconShapes extends SettingsPreferenceFragment {
         mRecyclerView.setLayoutManager(gridLayoutManager);
         Adapter mAdapter = new Adapter(getActivity());
         mRecyclerView.setAdapter(mAdapter);
+        ExpressivePalette.stylePickerPage(view, mRecyclerView);
 
         return view;
     }
@@ -142,19 +144,45 @@ public class IconShapes extends SettingsPreferenceFragment {
 
             holder.name.setText("android".equals(pkg) ? "Default" : getLabel(holder.name.getContext(), pkg));
 
-            final boolean isDefault = "android".equals(currentPackageName) && "android".equals(pkg);
+            if (currentPackageName.equals(pkg)) {
+                mAppliedPkg = pkg;
+                if (mSelectedPkg == null) {
+                    mSelectedPkg = pkg;
+                }
+            }
+
+            final boolean isSelected = pkg.equals(mSelectedPkg);
             final int color = ColorUtils.setAlphaComponent(
-                     Utils.getColorAttrDefaultColor(getContext(), android.R.attr.colorAccent),
-                     pkg.equals(currentPackageName) || isDefault ? 170 : 75);
+                    ExpressivePalette.primaryAccent(holder.itemView.getContext()),
+                    isSelected ? 220 : 120);
             holder.image.setBackgroundTintList(ColorStateList.valueOf(color));
 
-            holder.itemView.findViewById(R.id.option_tile).setBackgroundDrawable(null);
+            holder.itemView.setActivated(isSelected);
             holder.itemView.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
+                    updateActivatedStatus(mSelectedPkg, false);
+                    updateActivatedStatus(pkg, true);
+                    mSelectedPkg = pkg;
                     enableOverlays(position);
                 }
             });
+        }
+
+        private void updateActivatedStatus(String pkg, boolean isActivated) {
+            int index = mPkgs.indexOf(pkg);
+            if (index < 0) {
+                return;
+            }
+            RecyclerView.ViewHolder holder = mRecyclerView.findViewHolderForAdapterPosition(index);
+            if (holder instanceof CustomViewHolder) {
+                holder.itemView.setActivated(isActivated);
+                int color = ColorUtils.setAlphaComponent(
+                        ExpressivePalette.primaryAccent(holder.itemView.getContext()),
+                        isActivated ? 220 : 120);
+                ((CustomViewHolder) holder).image.setBackgroundTintList(
+                        ColorStateList.valueOf(color));
+            }
         }
 
         @Override

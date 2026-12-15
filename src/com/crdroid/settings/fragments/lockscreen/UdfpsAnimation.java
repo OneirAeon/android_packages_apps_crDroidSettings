@@ -47,6 +47,7 @@ import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
 import com.android.settings.R;
 import com.android.settings.SettingsActivity;
 import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePalette;
 
 import java.util.Arrays;
 
@@ -99,6 +100,7 @@ public class UdfpsAnimation extends SettingsPreferenceFragment {
         mRecyclerView.setLayoutManager(gridLayoutManager);
         mUdfpsAnimAdapter = new UdfpsAnimAdapter(getActivity());
         mRecyclerView.setAdapter(mUdfpsAnimAdapter);
+        ExpressivePalette.stylePickerPage(view, mRecyclerView);
 
         return view;
     }
@@ -149,7 +151,7 @@ public class UdfpsAnimation extends SettingsPreferenceFragment {
                 }
             }
 
-            holder.itemView.setActivated(animName == mSelectedAnim);
+            holder.itemView.setActivated(animName.equals(mSelectedAnim));
             holder.itemView.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {

@@ -50,6 +50,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import com.android.internal.util.crdroid.cutout.CutoutFullscreenController;
+import com.crdroid.settings.ui.ExpressivePalette;
 
 public class DisplayCutoutForceFullscreenFragment extends PreferenceFragment
         implements ApplicationsState.Callbacks {
@@ -104,6 +105,7 @@ public class DisplayCutoutForceFullscreenFragment extends PreferenceFragment
         mAppsRecyclerView = view.findViewById(R.id.user_list_view);
         mAppsRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
         mAppsRecyclerView.setAdapter(mAllPackagesAdapter);
+        ExpressivePalette.styleSegmentedList(view, mAppsRecyclerView);
     }
 
     @Override
@@ -230,9 +232,13 @@ public class DisplayCutoutForceFullscreenFragment extends PreferenceFragment
             }
 
             holder.title.setText(entry.label);
-            holder.title.setOnClickListener(v -> holder.state.performClick());
+            if (holder.pkg != null) {
+                holder.pkg.setText(entry.info.packageName);
+            }
+            holder.rootView.setOnClickListener(v -> holder.state.performClick());
             mApplicationsState.ensureIcon(entry);
             holder.icon.setImageDrawable(entry.info.loadIcon(mPackageManager));
+            holder.state.setOnCheckedChangeListener(null);
             holder.state.setTag(entry);
             holder.state.setChecked(mCutoutForceFullscreenSettings.shouldForceCutoutFullscreen(entry.info.packageName));
             holder.state.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -298,6 +304,7 @@ public class DisplayCutoutForceFullscreenFragment extends PreferenceFragment
 
     private static class ViewHolder extends RecyclerView.ViewHolder {
         private final TextView title;
+        private final TextView pkg;
         private final ImageView icon;
         private final MaterialSwitch state;
         private final View rootView;
@@ -305,6 +312,7 @@ public class DisplayCutoutForceFullscreenFragment extends PreferenceFragment
         private ViewHolder(View view) {
             super(view);
             this.title = view.findViewById(R.id.app_name);
+            this.pkg = view.findViewById(R.id.app_package);
             this.icon = view.findViewById(R.id.app_icon);
             this.state = view.findViewById(R.id.state);
             this.rootView = view;

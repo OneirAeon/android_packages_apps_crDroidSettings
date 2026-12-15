@@ -51,6 +51,7 @@ import com.android.settings.R;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.Indexable;
 import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePalette;
 
 import com.bumptech.glide.Glide;
 
@@ -93,6 +94,7 @@ public class WifiIcons extends SettingsPreferenceFragment {
         mRecyclerView.setLayoutManager(gridLayoutManager);
         Adapter mAdapter = new Adapter(getActivity());
         mRecyclerView.setAdapter(mAdapter);
+        ExpressivePalette.stylePickerPage(view, mRecyclerView);
 
         return view;
     }
@@ -147,7 +149,7 @@ public class WifiIcons extends SettingsPreferenceFragment {
                 }
             }
 
-            holder.itemView.setActivated(iconPkg == mSelectedPkg);
+            holder.itemView.setActivated(iconPkg.equals(mSelectedPkg));
             holder.itemView.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {

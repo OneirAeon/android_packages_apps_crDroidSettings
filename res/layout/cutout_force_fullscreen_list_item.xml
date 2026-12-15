@@ -20,45 +20,56 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="?android:attr/listPreferredItemHeight"
-    android:paddingStart="?android:attr/listPreferredItemPaddingStart"
-    android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
-    android:paddingTop="4dp"
-    android:paddingBottom="4dp">
+    android:minHeight="60dp"
+    android:gravity="center_vertical"
+    android:clickable="true"
+    android:focusable="true"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp">
 
     <ImageView
         android:id="@+id/app_icon"
-        android:layout_width="@android:dimen/app_icon_size"
-        android:layout_height="@android:dimen/app_icon_size"
-        android:layout_marginEnd="8dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginEnd="14dp"
         android:layout_gravity="center_vertical"
-        android:scaleType="centerInside" />
+        android:scaleType="fitCenter" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_gravity="center_vertical"
-        android:gravity="center_vertical">
+        android:layout_marginEnd="12dp"
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/app_name"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="8dp"
             android:textColor="?android:attr/textColorPrimary"
-            android:textAppearance="@style/TextAppearance.Medium"
-            android:singleLine="true"
-            android:ellipsize="marquee" />
+            android:textSize="16.5sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
 
-        <com.google.android.material.materialswitch.MaterialSwitch
-            xmlns:android="http://schemas.android.com/apk/res/android"
-            android:id="@+id/state"
-            android:layout_width="wrap_content"
+        <TextView
+            android:id="@+id/app_package"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@null"
-            android:theme="@style/Theme.Material3.DynamicColors.DayNight" />
+            android:layout_marginTop="2dp"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="13sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
 
     </LinearLayout>
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/state"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@null"
+        android:theme="@style/Theme.Material3.DynamicColors.DayNight" />
+
 </LinearLayout>

@@ -55,6 +55,7 @@ import com.android.settings.R;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.Indexable;
 import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePalette;
 
 import com.bumptech.glide.Glide;
 
@@ -95,6 +96,7 @@ public class FontsPicker extends SettingsPreferenceFragment {
         mRecyclerView.setLayoutManager(gridLayoutManager);
         Adapter mAdapter = new Adapter(getActivity());
         mRecyclerView.setAdapter(mAdapter);
+        ExpressivePalette.stylePickerPage(view, mRecyclerView);
 
         return view;
     }
@@ -148,7 +150,7 @@ public class FontsPicker extends SettingsPreferenceFragment {
                 }
             }
 
-            holder.itemView.setActivated(pkg == mSelectedPkg);
+            holder.itemView.setActivated(pkg.equals(mSelectedPkg));
             holder.itemView.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {

@@ -21,10 +21,9 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
-import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.util.TypedValue;
@@ -32,11 +31,13 @@ import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewParent;
 import android.widget.TextView;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.graphics.ColorUtils;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceGroup;
@@ -47,6 +48,10 @@ import com.android.settings.R;
 import com.android.settings.SettingsPreferenceFragment;
 import com.android.settings.spa.preference.ComposePreference;
 import com.android.settingslib.widget.FooterPreference;
+import com.android.settingslib.widget.IllustrationPreference;
+import com.android.settingslib.widget.TopIntroPreference;
+
+import java.util.WeakHashMap;
 
 /**
  * Material 3 Expressive base fragment for crDroidSettings pages.
@@ -74,16 +79,17 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
         Context ctx = requireContext();
         view.setBackgroundColor(ExpressivePalette.pageBackground(ctx));
         setDivider(null);
+        setDividerHeight(0);
         RecyclerView list = getListView();
         if (list != null) {
-            float density = ctx.getResources().getDisplayMetrics().density;
             list.setBackgroundColor(ExpressivePalette.pageBackground(ctx));
-            list.setPadding(0, Math.round(6f * density), 0, Math.round(28f * density));
-            list.setClipToPadding(false);
+            ExpressivePalette.applyBottomNavInsetPadding(list, 0f, 6f, 0f, 20f);
             if (!mDecorationAttached) {
-                list.addItemDecoration(new ExpressiveSegmentedCardDecoration(ctx));
+                ExpressiveSegmentedCardDecoration decoration =
+                        new ExpressiveSegmentedCardDecoration(ctx);
+                list.addItemDecoration(decoration);
                 list.addOnChildAttachStateChangeListener(
-                        new ExpressiveTypographyAttachListener(ctx, list));
+                        new ExpressiveTypographyAttachListener(ctx, list, decoration));
                 mDecorationAttached = true;
             }
         }
@@ -146,14 +152,18 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
                 applyBadgesToGroup((PreferenceGroup) pref, ctx, counter);
             } else if (isCardItem(pref)) {
                 Drawable icon = pref.getIcon();
-                if (icon != null && !(icon instanceof TonalIconBadgeDrawable)) {
-                    ExpressivePalette.BadgeTone tone =
-                            ExpressivePalette.toneForIndex(counter[0]++);
-                    pref.setIcon(new TonalIconBadgeDrawable(
-                            ctx,
-                            icon,
-                            ExpressivePalette.badgeContainer(ctx, tone),
-                            ExpressivePalette.badgeContent(ctx, tone)));
+                if (icon instanceof TonalIconBadgeDrawable
+                        || icon instanceof TonalPlaceholderBadgeDrawable) {
+                    continue;
+                }
+                ExpressivePalette.BadgeTone tone =
+                        ExpressivePalette.toneForIndex(counter[0]++);
+                int container = ExpressivePalette.badgeContainer(ctx, tone);
+                int content = ExpressivePalette.badgeContent(ctx, tone);
+                if (icon != null) {
+                    pref.setIcon(new TonalIconBadgeDrawable(ctx, icon, container, content));
+                } else {
+                    pref.setIcon(new TonalPlaceholderBadgeDrawable(ctx, container, content));
                 }
             }
         }
@@ -163,7 +173,9 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
         return pref != null
                 && !(pref instanceof PreferenceCategory)
                 && !(pref instanceof FooterPreference)
-                && !(pref instanceof ComposePreference);
+                && !(pref instanceof ComposePreference)
+                && !(pref instanceof IllustrationPreference)
+                && !(pref instanceof TopIntroPreference);
     }
 
     /**
@@ -179,8 +191,8 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
         public TonalIconBadgeDrawable(@NonNull Context ctx, @NonNull Drawable icon,
                 @ColorInt int containerColor, @ColorInt int contentColor) {
             float density = ctx.getResources().getDisplayMetrics().density;
-            mSizePx = Math.round(34f * density);
-            mIconInsetPx = Math.round(8f * density);
+            mSizePx = Math.round(38f * density);
+            mIconInsetPx = Math.round(9f * density);
             mCirclePaint.setStyle(Paint.Style.FILL);
             mCirclePaint.setColor(containerColor);
             mInner = icon.mutate();
@@ -231,32 +243,86 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
     }
 
     /**
-     * Draws Android 16 Material 3 Expressive segmented preference cards:
-     * large 22dp outer group corners, tight 4dp inner corners, 2dp gap between sibling items.
+     * Subtle tonal circular placeholder badge for preferences that omit android:icon,
+     * keeping leading icon alignment consistent across sibling segmented cards.
+     */
+    public static final class TonalPlaceholderBadgeDrawable extends Drawable {
+        private final Paint mCirclePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint mDotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final int mSizePx;
+        private final float mDotRadiusPx;
+        private final int mBaseDotAlpha = 215;
+
+        public TonalPlaceholderBadgeDrawable(@NonNull Context ctx,
+                @ColorInt int containerColor, @ColorInt int contentColor) {
+            float density = ctx.getResources().getDisplayMetrics().density;
+            mSizePx = Math.round(38f * density);
+            mDotRadiusPx = 4.5f * density;
+            mCirclePaint.setStyle(Paint.Style.FILL);
+            mCirclePaint.setColor(containerColor);
+            mDotPaint.setStyle(Paint.Style.FILL);
+            mDotPaint.setColor(ColorUtils.setAlphaComponent(contentColor, mBaseDotAlpha));
+        }
+
+        @Override
+        public int getIntrinsicWidth() {
+            return mSizePx;
+        }
+
+        @Override
+        public int getIntrinsicHeight() {
+            return mSizePx;
+        }
+
+        @Override
+        public void draw(@NonNull Canvas canvas) {
+            Rect b = getBounds();
+            float cx = b.exactCenterX();
+            float cy = b.exactCenterY();
+            float r = Math.min(b.width(), b.height()) / 2f;
+            canvas.drawCircle(cx, cy, r, mCirclePaint);
+            canvas.drawCircle(cx, cy, mDotRadiusPx, mDotPaint);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            mCirclePaint.setAlpha(alpha);
+            mDotPaint.setAlpha(Math.round(alpha * (mBaseDotAlpha / 255f)));
+        }
+
+        @Override
+        public void setColorFilter(@Nullable ColorFilter colorFilter) {
+            mDotPaint.setColorFilter(colorFilter);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
+    }
+
+    /**
+     * Applies Material 3 Expressive segmented preference card spacing and clipped
+     * rounded RippleDrawable backgrounds (20dp outer corners, 4dp inner corners, 2dp gap).
      */
     private static final class ExpressiveSegmentedCardDecoration
             extends RecyclerView.ItemDecoration {
 
-        private final Paint mFill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path mPath = new Path();
-        private final RectF mBounds = new RectF();
-        private final float mOuterRadius;
-        private final float mInnerRadius;
+        private final Context mContext;
         private final int mHorizontal;
         private final int mItemGap;
         private final int mGroupTop;
         private final int mGroupBottom;
+        private final WeakHashMap<View, Integer> mAppliedShapes = new WeakHashMap<>();
 
         ExpressiveSegmentedCardDecoration(Context ctx) {
+            mContext = ctx;
             float density = ctx.getResources().getDisplayMetrics().density;
-            mOuterRadius = 20f * density;
-            mInnerRadius = 4f * density;
             mHorizontal = Math.round(16f * density);
             mItemGap = Math.round(2f * density);
             mGroupTop = Math.round(4f * density);
             mGroupBottom = Math.round(10f * density);
-            mFill.setStyle(Paint.Style.FILL);
-            mFill.setColor(ExpressivePalette.cardSurface(ctx));
         }
 
         @Nullable
@@ -273,6 +339,27 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
         private static boolean sameGroup(@Nullable Preference a, @Nullable Preference b) {
             if (!isCardItem(a) || !isCardItem(b)) return false;
             return a.getParent() == b.getParent();
+        }
+
+        void applyCardBackground(RecyclerView parent, View child, int pos) {
+            Preference cur = getPreference(parent, pos);
+            Integer prevKey = mAppliedShapes.get(child);
+            if (!isCardItem(cur)) {
+                if (prevKey != null && prevKey >= 0) {
+                    child.setBackground(null);
+                }
+                mAppliedShapes.put(child, -1);
+                return;
+            }
+
+            boolean hasPrev = sameGroup(cur, getPreference(parent, pos - 1));
+            boolean hasNext = sameGroup(cur, getPreference(parent, pos + 1));
+            int shapeKey = (hasPrev ? 1 : 0) | (hasNext ? 2 : 0);
+            if (prevKey == null || prevKey != shapeKey) {
+                child.setBackground(
+                        ExpressivePalette.createSegmentedCardBackground(mContext, hasPrev, hasNext));
+                mAppliedShapes.put(child, shapeKey);
+            }
         }
 
         @Override
@@ -300,57 +387,47 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
                 View child = parent.getChildAt(i);
                 int pos = parent.getChildAdapterPosition(child);
                 if (pos == RecyclerView.NO_POSITION) continue;
-                Preference cur = getPreference(parent, pos);
-                if (!isCardItem(cur)) continue;
-
-                boolean hasPrev = sameGroup(cur, getPreference(parent, pos - 1));
-                boolean hasNext = sameGroup(cur, getPreference(parent, pos + 1));
-
-                float topR = hasPrev ? mInnerRadius : mOuterRadius;
-                float botR = hasNext ? mInnerRadius : mOuterRadius;
-                float[] radii = {
-                        topR, topR,
-                        topR, topR,
-                        botR, botR,
-                        botR, botR
-                };
-
-                mBounds.set(
-                        child.getLeft(),
-                        child.getTop(),
-                        child.getRight(),
-                        child.getBottom());
-                mPath.reset();
-                mPath.addRoundRect(mBounds, radii, Path.Direction.CW);
-                canvas.drawPath(mPath, mFill);
+                applyCardBackground(parent, child, pos);
             }
         }
     }
 
     /**
-     * Harmonizes A14 Preference typography and row density to match M3 Expressive / Routines
-     * proportions (~15.5sp titles, ~12.5sp summaries, compact 52dp rows).
+     * Applies Balanced M3 Expressive typography and compact single-layer row padding:
+     * 16.5sp titles, 13.5sp summaries, 13dp vertical inner padding (no double padding),
+     * 56dp minimum card height, and accented SemiBold category headers.
      */
     private static final class ExpressiveTypographyAttachListener
             implements RecyclerView.OnChildAttachStateChangeListener {
 
         private final RecyclerView mList;
+        private final ExpressiveSegmentedCardDecoration mDecoration;
         private final int mCardPadH;
         private final int mCardPadV;
         private final int mCardMinHeight;
+        private final int mIconFrameMinWidth;
+        private final int mIconFramePadEnd;
+        private final int mIconFramePadV;
         private final int mCatPadH;
         private final int mCatPadTop;
         private final int mCatPadBottom;
+        private final int mCategoryAccentColor;
 
-        ExpressiveTypographyAttachListener(Context ctx, RecyclerView list) {
+        ExpressiveTypographyAttachListener(Context ctx, RecyclerView list,
+                ExpressiveSegmentedCardDecoration decoration) {
             mList = list;
+            mDecoration = decoration;
             float density = ctx.getResources().getDisplayMetrics().density;
-            mCardPadH = Math.round(14f * density);
-            mCardPadV = Math.round(11f * density);
-            mCardMinHeight = Math.round(52f * density);
+            mCardPadH = Math.round(16f * density);
+            mCardPadV = Math.round(13f * density);
+            mCardMinHeight = Math.round(56f * density);
+            mIconFrameMinWidth = Math.round(50f * density);
+            mIconFramePadEnd = Math.round(12f * density);
+            mIconFramePadV = Math.round(4f * density);
             mCatPadH = Math.round(20f * density);
-            mCatPadTop = Math.round(12f * density);
-            mCatPadBottom = Math.round(4f * density);
+            mCatPadTop = Math.round(14f * density);
+            mCatPadBottom = Math.round(6f * density);
+            mCategoryAccentColor = ExpressivePalette.primaryAccent(ctx);
         }
 
         @Override
@@ -360,23 +437,46 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
             Preference pref = ExpressiveSegmentedCardDecoration.getPreference(mList, pos);
             if (pref == null) return;
 
+            mDecoration.applyCardBackground(mList, view, pos);
+
             TextView title = view.findViewById(android.R.id.title);
             TextView summary = view.findViewById(android.R.id.summary);
 
             if (isCardItem(pref)) {
                 view.setMinimumHeight(mCardMinHeight);
-                view.setPaddingRelative(mCardPadH, mCardPadV, mCardPadH, mCardPadV);
+                ViewParent titleParent = title != null ? title.getParent() : null;
+                if (titleParent instanceof View && titleParent != view) {
+                    view.setPaddingRelative(mCardPadH, 0, mCardPadH, 0);
+                    View textContainer = (View) titleParent;
+                    textContainer.setPaddingRelative(
+                            textContainer.getPaddingStart(),
+                            mCardPadV,
+                            textContainer.getPaddingEnd(),
+                            mCardPadV);
+                } else {
+                    view.setPaddingRelative(mCardPadH, mCardPadV, mCardPadH, mCardPadV);
+                }
+                View iconFrame = view.findViewById(android.R.id.icon_frame);
+                if (iconFrame == null) {
+                    iconFrame = view.findViewById(R.id.icon_frame);
+                }
+                if (iconFrame != null) {
+                    iconFrame.setMinimumWidth(mIconFrameMinWidth);
+                    iconFrame.setPaddingRelative(0, mIconFramePadV, mIconFramePadEnd, mIconFramePadV);
+                }
                 if (title != null) {
-                    title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
+                    title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16.5f);
                 }
                 if (summary != null) {
-                    summary.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+                    summary.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
                 }
             } else if (pref instanceof PreferenceCategory) {
                 view.setMinimumHeight(0);
                 view.setPaddingRelative(mCatPadH, mCatPadTop, mCatPadH, mCatPadBottom);
                 if (title != null) {
                     title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+                    title.setTextColor(mCategoryAccentColor);
+                    title.setTypeface(Typeface.create(title.getTypeface(), 600, false));
                 }
             }
         }

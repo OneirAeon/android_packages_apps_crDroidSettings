@@ -55,6 +55,7 @@ import com.bumptech.glide.Glide;
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
 import com.android.settings.R;
 import com.android.settings.SettingsPreferenceFragment;
+import com.crdroid.settings.ui.ExpressivePalette;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.Indexable;
 
@@ -106,6 +107,7 @@ public class UdfpsIconPicker extends SettingsPreferenceFragment {
         mRecyclerView.setLayoutManager(gridLayoutManager);
         UdfpsIconAdapter mUdfpsIconAdapter = new UdfpsIconAdapter(getActivity());
         mRecyclerView.setAdapter(mUdfpsIconAdapter);
+        ExpressivePalette.stylePickerPage(view, mRecyclerView);
 
         return view;
     }
@@ -162,7 +164,7 @@ public class UdfpsIconPicker extends SettingsPreferenceFragment {
                     mSelectedIcon = iconRes;
                 }
             }
-            holder.itemView.setActivated(iconRes == mSelectedIcon);
+            holder.itemView.setActivated(iconRes.equals(mSelectedIcon));
             holder.itemView.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
