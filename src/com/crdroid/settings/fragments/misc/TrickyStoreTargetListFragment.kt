@@ -25,6 +25,7 @@ import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -42,6 +43,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -65,7 +67,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,8 +89,12 @@ import androidx.fragment.app.Fragment
 import com.android.settings.R
 import com.android.settingslib.spa.framework.theme.SettingsTheme
 import com.crdroid.settings.ui.ExpressivePalette
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 private data class TargetAppEntry(
@@ -213,7 +218,6 @@ private fun TrickyStoreTargetListScreen(
     onShowModePicker: (pkg: String, currentMode: String, onSelected: (String) -> Unit) -> Unit,
 ) {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
 
     val pageBg = Color(ExpressivePalette.pageBackground(ctx))
     val cardBg = Color(ExpressivePalette.cardSurface(ctx))
@@ -225,7 +229,6 @@ private fun TrickyStoreTargetListScreen(
     val badgeFg = Color(ExpressivePalette.badgeContent(ctx, ExpressivePalette.BadgeTone.BLUE))
 
     var loading by remember { mutableStateOf(true) }
-    var saving by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var showSystemApps by remember { mutableStateOf(false) }
     var selectedOnly by remember { mutableStateOf(false) }
@@ -234,6 +237,38 @@ private fun TrickyStoreTargetListScreen(
     var savedTargets by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     val draftTargets = remember { mutableStateMapOf<String, String>() }
     val iconCache = remember { mutableStateMapOf<String, ImageBitmap>() }
+    val appCtx = ctx.applicationContext
+    val saveMutex = remember { Mutex() }
+    val persistScope = remember { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
+
+    fun persistNow(mutation: () -> Unit) {
+        mutation()
+        val snapshot = LinkedHashMap<String, String>(draftTargets)
+        persistScope.launch {
+            val result = saveMutex.withLock {
+                runCatching {
+                    ActivityManager.getService().setAttestationConfig(
+                        "ts_targets",
+                        serializeTargets(snapshot),
+                    )
+                }
+            }
+            withContext(Dispatchers.Main) {
+                if (result.isSuccess) {
+                    savedTargets = snapshot
+                } else {
+                    Log.w("TrickyStoreTargets", "Failed to save ts_targets", result.exceptionOrNull())
+                    draftTargets.clear()
+                    draftTargets.putAll(savedTargets)
+                    Toast.makeText(
+                        appCtx,
+                        result.exceptionOrNull()?.message ?: appCtx.getString(R.string.oa_attestation_error),
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         val (apps, targets) = withContext(Dispatchers.IO) {
@@ -246,6 +281,7 @@ private fun TrickyStoreTargetListScreen(
             val installed = pm.getInstalledApplications(0)
             val installedMap = HashMap<String, TargetAppEntry>(installed.size)
             for (info in installed) {
+                if (!info.packageName.contains('.')) continue
                 val isSys = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
                 val label = runCatching { info.loadLabel(pm).toString() }
                     .getOrDefault(info.packageName)
@@ -277,7 +313,6 @@ private fun TrickyStoreTargetListScreen(
     }
 
     val targetsSnapshot = draftTargets.toMap()
-    val hasChanges = targetsSnapshot != savedTargets
 
     val filteredApps = remember(allApps, query, showSystemApps, selectedOnly, targetsSnapshot) {
         val q = query.trim().lowercase()
@@ -413,12 +448,14 @@ private fun TrickyStoreTargetListScreen(
                 }
             } else {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .navigationBarsPadding(),
                     contentPadding = PaddingValues(
                         start = 16.dp,
                         end = 16.dp,
                         top = 4.dp,
-                        bottom = if (hasChanges) 88.dp else 24.dp,
+                        bottom = 24.dp,
                     ),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
@@ -462,10 +499,12 @@ private fun TrickyStoreTargetListScreen(
                                 .fillMaxWidth()
                                 .clip(shape)
                                 .clickable {
-                                    if (enabled) {
-                                        draftTargets.remove(app.packageName)
-                                    } else {
-                                        draftTargets[app.packageName] = "auto"
+                                    persistNow {
+                                        if (enabled) {
+                                            draftTargets.remove(app.packageName)
+                                        } else {
+                                            draftTargets[app.packageName] = "auto"
+                                        }
                                     }
                                 },
                             shape = shape,
@@ -530,7 +569,9 @@ private fun TrickyStoreTargetListScreen(
                                             .clip(RoundedCornerShape(12.dp))
                                             .clickable {
                                                 onShowModePicker(app.packageName, mode) { newMode ->
-                                                    draftTargets[app.packageName] = newMode
+                                                    persistNow {
+                                                        draftTargets[app.packageName] = newMode
+                                                    }
                                                 }
                                             },
                                         shape = RoundedCornerShape(12.dp),
@@ -554,90 +595,17 @@ private fun TrickyStoreTargetListScreen(
                                 Switch(
                                     checked = enabled,
                                     onCheckedChange = { checked ->
-                                        if (checked) {
-                                            draftTargets[app.packageName] = "auto"
-                                        } else {
-                                            draftTargets.remove(app.packageName)
+                                        persistNow {
+                                            if (checked) {
+                                                draftTargets[app.packageName] = "auto"
+                                            } else {
+                                                draftTargets.remove(app.packageName)
+                                            }
                                         }
                                     },
                                 )
                             }
                         }
-                    }
-                }
-            }
-        }
-
-        // Compact floating Save / Discard bar when changes exist
-        if (hasChanges) {
-            Surface(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
-                shape = RoundedCornerShape(28.dp),
-                color = cardHighBg,
-                shadowElevation = 6.dp,
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Text(
-                        text = stringResource(android.R.string.cancel),
-                        color = onSurfaceVariant,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(20.dp))
-                            .clickable(enabled = !saving) {
-                                draftTargets.clear()
-                                draftTargets.putAll(savedTargets)
-                            }
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                    )
-                    Surface(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(20.dp))
-                            .clickable(enabled = !saving) {
-                                saving = true
-                                val snapshot = LinkedHashMap<String, String>(draftTargets)
-                                scope.launch {
-                                    val ok = withContext(Dispatchers.IO) {
-                                        runCatching {
-                                            ActivityManager.getService().setAttestationConfig(
-                                                "ts_targets",
-                                                serializeTargets(snapshot),
-                                            )
-                                        }.isSuccess
-                                    }
-                                    saving = false
-                                    if (ok) {
-                                        savedTargets = snapshot
-                                        Toast.makeText(
-                                            ctx,
-                                            R.string.oa_ts_targets_saved,
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
-                                    } else {
-                                        Toast.makeText(
-                                            ctx,
-                                            R.string.oa_attestation_error,
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
-                                    }
-                                }
-                            },
-                        shape = RoundedCornerShape(20.dp),
-                        color = accent,
-                    ) {
-                        Text(
-                            text = if (saving) "..." else stringResource(R.string.oa_ts_save_targets),
-                            color = pageBg,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
-                        )
                     }
                 }
             }
