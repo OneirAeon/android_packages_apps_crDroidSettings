@@ -87,9 +87,9 @@ object ExpressivePalette {
     @ColorInt
     fun pageBackground(ctx: Context): Int {
         return if (isDark(ctx)) {
-            safeColor(ctx, android.R.color.system_neutral1_900, 0xFF141316.toInt())
+            safeColor(ctx, android.R.color.system_surface_container_dark, 0xFF1F1F23.toInt())
         } else {
-            safeColor(ctx, android.R.color.system_neutral1_10, 0xFFFAF8F4.toInt())
+            safeColor(ctx, android.R.color.system_surface_container_light, 0xFFEFEDF1.toInt())
         }
     }
 
@@ -97,9 +97,9 @@ object ExpressivePalette {
     @ColorInt
     fun cardSurface(ctx: Context): Int {
         return if (isDark(ctx)) {
-            safeColor(ctx, android.R.color.system_neutral1_800, 0xFF232227.toInt())
+            safeColor(ctx, android.R.color.system_surface_bright_dark, 0xFF38393C.toInt())
         } else {
-            safeColor(ctx, android.R.color.system_neutral2_50, 0xFFF2EFEA.toInt())
+            safeColor(ctx, android.R.color.system_surface_bright_light, 0xFFFAF9FD.toInt())
         }
     }
 
@@ -107,9 +107,9 @@ object ExpressivePalette {
     @ColorInt
     fun cardSurfaceHigh(ctx: Context): Int {
         return if (isDark(ctx)) {
-            safeColor(ctx, android.R.color.system_neutral2_700, 0xFF302E35.toInt())
+            safeColor(ctx, android.R.color.system_surface_container_highest_dark, 0xFF343538.toInt())
         } else {
-            safeColor(ctx, android.R.color.system_neutral2_100, 0xFFE8E4DD.toInt())
+            safeColor(ctx, android.R.color.system_surface_container_highest_light, 0xFFE3E2E6.toInt())
         }
     }
 
@@ -269,7 +269,7 @@ object ExpressivePalette {
         hasNext: Boolean,
     ): ExpressiveCardDrawable {
         val density = ctx.resources.displayMetrics.density
-        val outerR = 20f * density
+        val outerR = 24f * density
         val innerR = 4f * density
         val topR = if (hasPrev) innerR else outerR
         val botR = if (hasNext) innerR else outerR

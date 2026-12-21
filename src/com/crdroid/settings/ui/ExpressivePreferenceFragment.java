@@ -23,16 +23,12 @@ import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
-import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
-import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewParent;
-import android.widget.TextView;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
@@ -41,25 +37,35 @@ import androidx.core.graphics.ColorUtils;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceGroup;
-import androidx.preference.PreferenceGroupAdapter;
+import androidx.preference.PreferenceScreen;
+import androidx.preference.PreferenceViewHolder;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.settings.R;
+import com.android.settings.SettingsActivity;
 import com.android.settings.SettingsPreferenceFragment;
 import com.android.settings.spa.preference.ComposePreference;
+import com.android.settings.widget.HighlightablePreferenceGroupAdapter;
+import com.android.settingslib.widget.DrawableStateLayout;
 import com.android.settingslib.widget.FooterPreference;
 import com.android.settingslib.widget.IllustrationPreference;
+import com.android.settingslib.widget.MainSwitchPreference;
+import com.android.settingslib.widget.SettingsThemeHelper;
 import com.android.settingslib.widget.TopIntroPreference;
 
 /**
  * Material 3 Expressive base fragment for crDroidSettings pages.
- * Renders contiguous preference groups as adaptive Light/Dark segmented cards
- * with pastel tonal circular icon badges and optional per-category reset.
+ * Delegates segmented card rendering to SettingsLib's native
+ * {@link com.android.settingslib.widget.SettingsPreferenceGroupAdapter} (via
+ * {@link HighlightablePreferenceGroupAdapter}) while adding pastel tonal
+ * circular icon badges and optional per-category reset.
  */
 public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFragment {
 
     private static final int MENU_RESET_CATEGORY = Menu.FIRST + 77;
-    private boolean mDecorationAttached;
+    private static final String SAVE_HIGHLIGHTED_KEY = "android:preference_highlighted";
+
+    private boolean mHighlightRestored;
 
     /** Override and return true to display a category reset button in the toolbar. */
     protected boolean supportsCategoryReset() {
@@ -72,32 +78,31 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
     }
 
     @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        Context ctx = requireContext();
-        view.setBackgroundColor(ExpressivePalette.pageBackground(ctx));
-        setDivider(null);
-        setDividerHeight(0);
-        RecyclerView list = getListView();
-        if (list != null) {
-            list.setBackgroundColor(ExpressivePalette.pageBackground(ctx));
-            ExpressivePalette.applyBottomNavInsetPadding(list, 0f, 6f, 0f, 20f);
-            if (!mDecorationAttached) {
-                ExpressiveSegmentedCardDecoration decoration =
-                        new ExpressiveSegmentedCardDecoration(ctx);
-                list.addItemDecoration(decoration);
-                list.addOnChildAttachStateChangeListener(
-                        new ExpressiveTypographyAttachListener(ctx, list, decoration));
-                mDecorationAttached = true;
-            }
+    public void onCreate(Bundle icicle) {
+        super.onCreate(icicle);
+        if (icicle != null) {
+            mHighlightRestored = icicle.getBoolean(SAVE_HIGHLIGHTED_KEY);
         }
-        applyExpressiveIconBadges();
     }
 
     @Override
-    public void onDestroyView() {
-        mDecorationAttached = false;
-        super.onDestroyView();
+    protected RecyclerView.Adapter onCreateAdapter(PreferenceScreen preferenceScreen) {
+        final Bundle arguments = getArguments();
+        mAdapter = new ExpressivePreferenceGroupAdapter(
+                preferenceScreen,
+                arguments == null ? null : arguments.getString(SettingsActivity.EXTRA_FRAGMENT_ARG_KEY),
+                mHighlightRestored);
+        return mAdapter;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        RecyclerView list = getListView();
+        if (list != null) {
+            ExpressivePalette.applyBottomNavInsetPadding(list, 0f, 6f, 0f, 20f);
+        }
+        applyExpressiveIconBadges();
     }
 
     @Override
@@ -173,7 +178,14 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
                 && !(pref instanceof FooterPreference)
                 && !(pref instanceof ComposePreference)
                 && !(pref instanceof IllustrationPreference)
+                && !(pref instanceof MainSwitchPreference)
                 && !(pref instanceof TopIntroPreference);
+    }
+
+    private static boolean isExcludedFromCard(@Nullable Preference pref) {
+        return pref instanceof ComposePreference
+                || pref instanceof MainSwitchPreference
+                || pref instanceof IllustrationPreference;
     }
 
     /**
@@ -301,194 +313,146 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
     }
 
     /**
-     * Applies Material 3 Expressive segmented preference card spacing and clipped
-     * rounded RippleDrawable backgrounds (20dp outer corners, 4dp inner corners, 2dp gap).
+     * Bridges crDroidSettings' self-styled header/switch preferences
+     * ({@link ComposePreference}, {@link MainSwitchPreference},
+     * {@link IllustrationPreference}) with SettingsLib's native
+     * {@link com.android.settingslib.widget.SettingsPreferenceGroupAdapter},
+     * since those three classes do not yet implement
+     * {@link com.android.settingslib.widget.GroupSectionDividerMixin}.
      */
-    private static final class ExpressiveSegmentedCardDecoration
-            extends RecyclerView.ItemDecoration {
+    private static final class ExpressivePreferenceGroupAdapter
+            extends HighlightablePreferenceGroupAdapter {
 
-        private final Context mContext;
-        private final int mHorizontal;
-        private final int mItemGap;
-        private final int mGroupTop;
-        private final int mGroupBottom;
-        private final int mCategoryAccentColor;
-
-        ExpressiveSegmentedCardDecoration(Context ctx) {
-            mContext = ctx;
-            float density = ctx.getResources().getDisplayMetrics().density;
-            mHorizontal = Math.round(16f * density);
-            mItemGap = Math.round(2f * density);
-            mGroupTop = Math.round(4f * density);
-            mGroupBottom = Math.round(10f * density);
-            mCategoryAccentColor = ExpressivePalette.primaryAccent(ctx);
+        ExpressivePreferenceGroupAdapter(PreferenceGroup preferenceGroup, @Nullable String key,
+                boolean highlightRequested) {
+            super(preferenceGroup, key, highlightRequested);
         }
 
-        @Nullable
-        private static Preference getPreference(RecyclerView parent, int position) {
-            RecyclerView.Adapter<?> adapter = parent.getAdapter();
-            if (!(adapter instanceof PreferenceGroupAdapter)
-                    || position < 0
-                    || position >= adapter.getItemCount()) {
-                return null;
-            }
-            return ((PreferenceGroupAdapter) adapter).getItem(position);
-        }
-
-        private static boolean sameGroup(@Nullable Preference a, @Nullable Preference b) {
-            if (!isCardItem(a) || !isCardItem(b)) return false;
-            return a.getParent() == b.getParent();
-        }
-
-        void applyCardBackground(RecyclerView parent, View child, int pos) {
-            Preference cur = getPreference(parent, pos);
-            Drawable currentBg = child.getBackground();
-            if (!isCardItem(cur)) {
-                if (currentBg instanceof ExpressivePalette.ExpressiveCardDrawable) {
-                    child.setBackground(null);
-                }
-                if (cur instanceof PreferenceCategory) {
-                    TextView title = child.findViewById(android.R.id.title);
-                    if (title != null && title.getCurrentTextColor() != mCategoryAccentColor) {
-                        title.setTextColor(mCategoryAccentColor);
-                    }
-                }
+        @Override
+        public void onBindViewHolder(@NonNull PreferenceViewHolder holder, int position) {
+            super.onBindViewHolder(holder, position);
+            final View v = holder.itemView;
+            final Context context = v.getContext();
+            if (context == null || !SettingsThemeHelper.isExpressiveTheme(context)) {
                 return;
             }
-
-            boolean hasPrev = sameGroup(cur, getPreference(parent, pos - 1));
-            boolean hasNext = sameGroup(cur, getPreference(parent, pos + 1));
-            int shapeKey = (hasPrev ? 1 : 0) | (hasNext ? 2 : 0);
-            if (!(currentBg instanceof ExpressivePalette.ExpressiveCardDrawable)
-                    || ((ExpressivePalette.ExpressiveCardDrawable) currentBg).getShapeKey()
-                            != shapeKey) {
-                child.setBackground(
-                        ExpressivePalette.createSegmentedCardBackground(mContext, hasPrev, hasNext));
+            final int count = getItemCount();
+            if (position < 0 || position >= count) {
+                return;
             }
-        }
-
-        @Override
-        public void getItemOffsets(@NonNull Rect outRect, @NonNull View view,
-                @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
-            int pos = parent.getChildAdapterPosition(view);
-            if (pos == RecyclerView.NO_POSITION) return;
-            Preference cur = getPreference(parent, pos);
-            if (!isCardItem(cur)) return;
-
-            boolean hasPrev = sameGroup(cur, getPreference(parent, pos - 1));
-            boolean hasNext = sameGroup(cur, getPreference(parent, pos + 1));
-
-            outRect.left = mHorizontal;
-            outRect.right = mHorizontal;
-            outRect.top = hasPrev ? mItemGap : mGroupTop;
-            outRect.bottom = hasNext ? 0 : mGroupBottom;
-        }
-
-        @Override
-        public void onDraw(@NonNull Canvas canvas, @NonNull RecyclerView parent,
-                @NonNull RecyclerView.State state) {
-            int childCount = parent.getChildCount();
-            for (int i = 0; i < childCount; i++) {
-                View child = parent.getChildAt(i);
-                int pos = parent.getChildAdapterPosition(child);
-                if (pos == RecyclerView.NO_POSITION) continue;
-                applyCardBackground(parent, child, pos);
+            final Preference item = getItem(position);
+            if (isExcludedFromCard(item)) {
+                v.setBackground(null);
+                v.setClipToOutline(false);
+                v.setPaddingRelative(0, v.getPaddingTop(), 0, v.getPaddingBottom());
+                return;
             }
-        }
-    }
-
-    /**
-     * Applies Balanced M3 Expressive typography and compact single-layer row padding:
-     * 16.5sp titles, 13.5sp summaries, 13dp vertical inner padding (no double padding),
-     * 56dp minimum card height, and accented SemiBold category headers.
-     */
-    private static final class ExpressiveTypographyAttachListener
-            implements RecyclerView.OnChildAttachStateChangeListener {
-
-        private final RecyclerView mList;
-        private final ExpressiveSegmentedCardDecoration mDecoration;
-        private final int mCardPadH;
-        private final int mCardPadV;
-        private final int mCardMinHeight;
-        private final int mIconFrameMinWidth;
-        private final int mIconFramePadEnd;
-        private final int mIconFramePadV;
-        private final int mCatPadH;
-        private final int mCatPadTop;
-        private final int mCatPadBottom;
-        private final int mCategoryAccentColor;
-
-        ExpressiveTypographyAttachListener(Context ctx, RecyclerView list,
-                ExpressiveSegmentedCardDecoration decoration) {
-            mList = list;
-            mDecoration = decoration;
-            float density = ctx.getResources().getDisplayMetrics().density;
-            mCardPadH = Math.round(16f * density);
-            mCardPadV = Math.round(13f * density);
-            mCardMinHeight = Math.round(56f * density);
-            mIconFrameMinWidth = Math.round(50f * density);
-            mIconFramePadEnd = Math.round(12f * density);
-            mIconFramePadV = Math.round(4f * density);
-            mCatPadH = Math.round(20f * density);
-            mCatPadTop = Math.round(14f * density);
-            mCatPadBottom = Math.round(6f * density);
-            mCategoryAccentColor = ExpressivePalette.primaryAccent(ctx);
-        }
-
-        @Override
-        public void onChildViewAttachedToWindow(@NonNull View view) {
-            int pos = mList.getChildAdapterPosition(view);
-            if (pos == RecyclerView.NO_POSITION) return;
-            Preference pref = ExpressiveSegmentedCardDecoration.getPreference(mList, pos);
-            if (pref == null) return;
-
-            mDecoration.applyCardBackground(mList, view, pos);
-
-            TextView title = view.findViewById(android.R.id.title);
-            TextView summary = view.findViewById(android.R.id.summary);
-
-            if (isCardItem(pref)) {
-                view.setMinimumHeight(mCardMinHeight);
-                ViewParent titleParent = title != null ? title.getParent() : null;
-                if (titleParent instanceof View && titleParent != view) {
-                    view.setPaddingRelative(mCardPadH, 0, mCardPadH, 0);
-                    View textContainer = (View) titleParent;
-                    textContainer.setPaddingRelative(
-                            textContainer.getPaddingStart(),
-                            mCardPadV,
-                            textContainer.getPaddingEnd(),
-                            mCardPadV);
-                } else {
-                    view.setPaddingRelative(mCardPadH, mCardPadV, mCardPadH, mCardPadV);
+            if (!isCardItem(item)) {
+                return;
+            }
+            final boolean prevExcluded = position > 0 && isExcludedFromCard(getItem(position - 1));
+            final boolean nextExcluded =
+                    position + 1 < count && isExcludedFromCard(getItem(position + 1));
+            if (!prevExcluded && !nextExcluded) {
+                return;
+            }
+            if (v instanceof DrawableStateLayout) {
+                final DrawableStateLayout dsl = (DrawableStateLayout) v;
+                final int[] state = dsl.getExtraDrawableState();
+                if (state != null) {
+                    final int[] updated = state.clone();
+                    for (int i = 0; i < updated.length; i++) {
+                        updated[i] = promotePositionState(updated[i], prevExcluded, nextExcluded);
+                    }
+                    dsl.setExtraDrawableState(updated);
                 }
-                View iconFrame = view.findViewById(android.R.id.icon_frame);
-                if (iconFrame == null) {
-                    iconFrame = view.findViewById(R.id.icon_frame);
-                }
-                if (iconFrame != null) {
-                    iconFrame.setMinimumWidth(mIconFrameMinWidth);
-                    iconFrame.setPaddingRelative(0, mIconFramePadV, mIconFramePadEnd, mIconFramePadV);
-                }
-                if (title != null) {
-                    title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16.5f);
-                }
-                if (summary != null) {
-                    summary.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
-                }
-            } else if (pref instanceof PreferenceCategory) {
-                view.setMinimumHeight(0);
-                view.setPaddingRelative(mCatPadH, mCatPadTop, mCatPadH, mCatPadBottom);
-                if (title != null) {
-                    title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
-                    title.setTextColor(mCategoryAccentColor);
-                    title.setTypeface(Typeface.create(title.getTypeface(), 600, false));
+            } else {
+                final int nextState = promotePositionState(
+                        resolveFallbackState(position, count, item), prevExcluded, nextExcluded);
+                final boolean highlighted = Boolean.TRUE.equals(v.getTag(R.id.preference_highlighted));
+                final int bgRes = roundCornerDrawableForState(nextState, highlighted);
+                if (bgRes != 0) {
+                    v.setClipToOutline(true);
+                    v.setBackgroundResource(bgRes);
                 }
             }
         }
 
-        @Override
-        public void onChildViewDetachedFromWindow(@NonNull View view) {
-            // No-op
+        private int resolveFallbackState(int position, int count, Preference item) {
+            final boolean hasPrev = position > 0
+                    && isCardItem(getItem(position - 1))
+                    && getItem(position - 1).getParent() == item.getParent();
+            final boolean hasNext = position + 1 < count
+                    && isCardItem(getItem(position + 1))
+                    && getItem(position + 1).getParent() == item.getParent();
+            if (hasPrev && hasNext) {
+                return android.R.attr.state_middle;
+            }
+            if (hasPrev) {
+                return android.R.attr.state_last;
+            }
+            if (hasNext) {
+                return android.R.attr.state_first;
+            }
+            return android.R.attr.state_single;
+        }
+
+        private static int promotePositionState(int attr, boolean prevExcluded,
+                boolean nextExcluded) {
+            if (prevExcluded && nextExcluded) {
+                if (attr == android.R.attr.state_first
+                        || attr == android.R.attr.state_middle
+                        || attr == android.R.attr.state_last) {
+                    return android.R.attr.state_single;
+                }
+            } else if (prevExcluded) {
+                if (attr == android.R.attr.state_middle) {
+                    return android.R.attr.state_first;
+                }
+                if (attr == android.R.attr.state_last) {
+                    return android.R.attr.state_single;
+                }
+            } else if (nextExcluded) {
+                if (attr == android.R.attr.state_middle) {
+                    return android.R.attr.state_last;
+                }
+                if (attr == android.R.attr.state_first) {
+                    return android.R.attr.state_single;
+                }
+            }
+            return attr;
+        }
+
+        private static int roundCornerDrawableForState(int state, boolean highlighted) {
+            if (state == android.R.attr.state_first) {
+                return highlighted
+                        ? com.android.settingslib.widget.theme.R.drawable
+                                .settingslib_round_background_top_highlighted
+                        : com.android.settingslib.widget.theme.R.drawable
+                                .settingslib_round_background_top;
+            }
+            if (state == android.R.attr.state_middle) {
+                return highlighted
+                        ? com.android.settingslib.widget.theme.R.drawable
+                                .settingslib_round_background_center_highlighted
+                        : com.android.settingslib.widget.theme.R.drawable
+                                .settingslib_round_background_center;
+            }
+            if (state == android.R.attr.state_last) {
+                return highlighted
+                        ? com.android.settingslib.widget.theme.R.drawable
+                                .settingslib_round_background_bottom_highlighted
+                        : com.android.settingslib.widget.theme.R.drawable
+                                .settingslib_round_background_bottom;
+            }
+            if (state == android.R.attr.state_single) {
+                return highlighted
+                        ? com.android.settingslib.widget.theme.R.drawable
+                                .settingslib_round_background_highlighted
+                        : com.android.settingslib.widget.theme.R.drawable
+                                .settingslib_round_background;
+            }
+            return 0;
         }
     }
 }
