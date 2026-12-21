@@ -86,6 +86,8 @@ public class UserInterface extends ExpressivePreferenceFragment {
                 Settings.System.CHARGING_ANIMATION, 1, UserHandle.USER_CURRENT);
         Settings.System.putIntForUser(resolver,
                 Settings.System.ENABLE_ROTATION_BUTTON, 1, UserHandle.USER_CURRENT);
+        Settings.System.putIntForUser(resolver,
+                Settings.System.STATUS_BAR_STACKED_MOBILE_ICON, 0, UserHandle.USER_CURRENT);
 
         DozeSettings.reset(mContext);
         MonetSettings.reset(mContext);

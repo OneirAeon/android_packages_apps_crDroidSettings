@@ -18,11 +18,13 @@ package com.crdroid.settings.fragments.ui;
 
 import android.content.ContentResolver;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.AnimationDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.os.UserHandle;
 import android.provider.SearchIndexableResource;
 import android.provider.Settings;
 import android.view.LayoutInflater;
@@ -52,6 +54,7 @@ import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.Indexable;
 import com.android.settings.SettingsPreferenceFragment;
 import com.crdroid.settings.ui.ExpressivePalette;
+import com.google.android.material.materialswitch.MaterialSwitch;
 
 import com.bumptech.glide.Glide;
 
@@ -69,6 +72,7 @@ import org.json.JSONException;
 public class SignalIcons extends SettingsPreferenceFragment {
 
     private RecyclerView mRecyclerView;
+    private MaterialSwitch mStackedSwitch;
     private ThemeUtils mThemeUtils;
     private String mCategory = "android.theme.customization.signal_icon";
 
@@ -87,7 +91,29 @@ public class SignalIcons extends SettingsPreferenceFragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
             @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(
-                R.layout.item_view, container, false);
+                R.layout.signal_icons_view, container, false);
+
+        Context ctx = requireContext();
+        View stackedCard = view.findViewById(R.id.stacked_signal_card);
+        ImageView stackedIcon = view.findViewById(R.id.stacked_signal_icon);
+        TextView stackedTitle = view.findViewById(R.id.stacked_signal_title);
+        TextView stackedSummary = view.findViewById(R.id.stacked_signal_summary);
+        mStackedSwitch = view.findViewById(R.id.stacked_signal_switch);
+
+        stackedCard.setBackground(ExpressivePalette.createSegmentedCardBackground(ctx, false, false));
+        stackedIcon.setImageTintList(ColorStateList.valueOf(ExpressivePalette.onSurface(ctx)));
+        stackedTitle.setTextColor(ExpressivePalette.onSurface(ctx));
+        stackedSummary.setTextColor(ExpressivePalette.onSurfaceVariant(ctx));
+
+        mStackedSwitch.setChecked(isStackedSignalEnabled(ctx));
+        mStackedSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            Settings.System.putIntForUser(
+                    ctx.getContentResolver(),
+                    Settings.System.STATUS_BAR_STACKED_MOBILE_ICON,
+                    isChecked ? 1 : 0,
+                    UserHandle.USER_CURRENT);
+        });
+        stackedCard.setOnClickListener(v -> mStackedSwitch.toggle());
 
         mRecyclerView = (RecyclerView) view.findViewById(R.id.recycler_view);
         GridLayoutManager gridLayoutManager = new GridLayoutManager(getActivity(), 3);
@@ -107,6 +133,20 @@ public class SignalIcons extends SettingsPreferenceFragment {
     @Override
     public void onResume() {
         super.onResume();
+        if (mStackedSwitch != null && getContext() != null) {
+            boolean enabled = isStackedSignalEnabled(getContext());
+            if (mStackedSwitch.isChecked() != enabled) {
+                mStackedSwitch.setChecked(enabled);
+            }
+        }
+    }
+
+    private boolean isStackedSignalEnabled(Context context) {
+        return Settings.System.getIntForUser(
+                context.getContentResolver(),
+                Settings.System.STATUS_BAR_STACKED_MOBILE_ICON,
+                0,
+                UserHandle.USER_CURRENT) == 1;
     }
 
     public class Adapter extends RecyclerView.Adapter<Adapter.CustomViewHolder> {
