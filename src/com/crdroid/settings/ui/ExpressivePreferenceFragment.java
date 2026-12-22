@@ -379,12 +379,14 @@ public abstract class ExpressivePreferenceFragment extends SettingsPreferenceFra
         }
 
         private int resolveFallbackState(int position, int count, Preference item) {
-            final boolean hasPrev = position > 0
-                    && isCardItem(getItem(position - 1))
-                    && getItem(position - 1).getParent() == item.getParent();
-            final boolean hasNext = position + 1 < count
-                    && isCardItem(getItem(position + 1))
-                    && getItem(position + 1).getParent() == item.getParent();
+            final Preference prev = position > 0 ? getItem(position - 1) : null;
+            final Preference next = position + 1 < count ? getItem(position + 1) : null;
+            final boolean hasPrev = prev != null
+                    && isCardItem(prev)
+                    && prev.getParent() == item.getParent();
+            final boolean hasNext = next != null
+                    && isCardItem(next)
+                    && next.getParent() == item.getParent();
             if (hasPrev && hasNext) {
                 return android.R.attr.state_middle;
             }
