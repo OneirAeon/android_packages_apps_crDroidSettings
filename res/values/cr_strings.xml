@@ -1369,6 +1369,10 @@
     <string name="lockscreen_show_carrier_title">Carrier name</string>
     <string name="lockscreen_show_carrier_summary">Display carrier name in the status bar</string>
 
+    <!-- Lockscreen Peek Display (Notification Bubbles) -->
+    <string name="lockscreen_peek_display_title">Peek Display bubbles</string>
+    <string name="lockscreen_peek_display_summary">Show compact monochrome notification bubbles on lockscreen; tap to shrink the clock and preview</string>
+
     <!-- Statusbar Padding -->
     <string name="statusbar_extra_padding_category">Extra padding</string>
     <string name="statusbar_extra_padding_start_title">Start padding</string>

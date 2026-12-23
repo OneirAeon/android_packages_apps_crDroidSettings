@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lockscreen_peek_display_title">Bubble notifikasi (Peek Display)</string>
+    <string name="lockscreen_peek_display_summary">Tampilkan ikon bubble notifikasi monochrome di lockscreen; ketuk untuk mengecilkan jam dan melihat pratinjau</string>
+</resources>

@@ -74,6 +74,12 @@
             android:summary="@string/lockscreen_show_carrier_summary"
             android:defaultValue="true" />
 
+        <com.crdroid.settings.preferences.SystemSettingSwitchPreference
+            android:key="lockscreen_peek_display"
+            android:title="@string/lockscreen_peek_display_title"
+            android:summary="@string/lockscreen_peek_display_summary"
+            android:defaultValue="false" />
+
         <!--<lineageos.preference.LineageSecureSettingSwitchPreference
             android:key="lockscreen_media_metadata"
             android:icon="@drawable/ic_movie"
