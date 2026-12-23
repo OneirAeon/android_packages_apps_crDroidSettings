@@ -1373,6 +1373,10 @@
     <string name="lockscreen_peek_display_title">Peek Display bubbles</string>
     <string name="lockscreen_peek_display_summary">Show compact monochrome notification bubbles on lockscreen; tap to shrink the clock and preview</string>
 
+    <!-- Lockscreen Bottom Mini Media Pill -->
+    <string name="lockscreen_media_pill_title">Bottom mini media pill</string>
+    <string name="lockscreen_media_pill_summary">Show a compact media pill between lockscreen shortcuts when media is playing (non-UDFPS devices)</string>
+
     <!-- Statusbar Padding -->
     <string name="statusbar_extra_padding_category">Extra padding</string>
     <string name="statusbar_extra_padding_start_title">Start padding</string>

@@ -80,6 +80,12 @@
             android:summary="@string/lockscreen_peek_display_summary"
             android:defaultValue="false" />
 
+        <com.crdroid.settings.preferences.SystemSettingSwitchPreference
+            android:key="lockscreen_media_pill"
+            android:title="@string/lockscreen_media_pill_title"
+            android:summary="@string/lockscreen_media_pill_summary"
+            android:defaultValue="false" />
+
         <!--<lineageos.preference.LineageSecureSettingSwitchPreference
             android:key="lockscreen_media_metadata"
             android:icon="@drawable/ic_movie"
