@@ -1104,6 +1104,12 @@
     <string name="statusbar_clock_chip_title">Background chip</string>
     <string name="statusbar_clock_chip_summary">Display accented chip behind clock</string>
 
+    <!-- Statusbar Clock back breadcrumb -->
+    <string name="statusbar_clock_breadcrumb_title">Back breadcrumb pill</string>
+    <string name="statusbar_clock_breadcrumb_summary">Temporarily show the previous app icon in a pill at the clock area to quickly jump back</string>
+    <string name="statusbar_clock_breadcrumb_timeout_title">Breadcrumb duration</string>
+    <string name="statusbar_clock_breadcrumb_timeout_summary">How long the previous app pill stays visible before returning to the clock</string>
+
     <!-- Weather -->
     <string name="weather_settings_title">Weather settings</string>
     <string name="weather_settings_summary">Setup icon pack and weather service</string>
