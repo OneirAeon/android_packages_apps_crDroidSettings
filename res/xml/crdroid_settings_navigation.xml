@@ -156,4 +156,34 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory
+        android:key="recents_freeform_gesture_category"
+        android:title="@string/recents_freeform_gesture_category_title">
+
+        <com.crdroid.settings.preferences.SystemSettingSwitchPreference
+            android:key="recents_freeform_gesture_enabled"
+            android:title="@string/recents_freeform_gesture_enabled_title"
+            android:summary="@string/recents_freeform_gesture_enabled_summary"
+            android:defaultValue="false" />
+
+        <com.crdroid.settings.preferences.SystemSettingSeekBarPreference
+            android:key="recents_freeform_gesture_threshold"
+            android:title="@string/recents_freeform_gesture_threshold_title"
+            android:summary="@string/recents_freeform_gesture_threshold_summary"
+            android:defaultValue="60"
+            android:max="85"
+            settings:min="35"
+            settings:units="%"
+            android:dependency="recents_freeform_gesture_enabled" />
+
+        <com.crdroid.settings.preferences.SystemSettingListPreference
+            android:key="recents_freeform_gesture_method"
+            android:title="@string/recents_freeform_gesture_method_title"
+            android:entries="@array/recents_freeform_gesture_method_entries"
+            android:entryValues="@array/recents_freeform_gesture_method_values"
+            android:defaultValue="0"
+            android:dependency="recents_freeform_gesture_enabled" />
+
+    </PreferenceCategory>
+
 </PreferenceScreen>
